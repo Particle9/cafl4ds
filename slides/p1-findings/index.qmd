@@ -566,7 +566,7 @@ Deck.chart("ch-coverage", (el) => {
 - **Label side: every arm holds its false-alarm bars** on 15 fresh healthy drives. P1.3 can read degradation through
     labels on all four
 - **Label-free:** MAE (no specificity anchor) and DINO-init DINO (provisional). **None on the JE arms**, where P1.3
-    reads forgetting: a healthy walk moves them as far from IID as real damage does
+    reads forgetting: a healthy walk moves them as far from IID as injected damage does
 - **The canary is coarser than the referee:** on a past regime it can read a gain where the referee reads a loss
 
 :::
