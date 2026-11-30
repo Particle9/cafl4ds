@@ -321,11 +321,14 @@ Deck.chart("ch-canary", (el) => {
 
 ::: {.column width="42%" .side}
 
-- From a **settled** pretrained model, a healthy drive barely moves any instrument (P1.1.0)
+- From a **settled** pretrained model, a healthy drive moves the instruments little; the exception is a brief dip in
+    JE's linear canary when the drive restarts its optimizer (P1.1.0)
 - **A single-drive rule** against healthy bands: 1–2 false alarms in 15 fresh drives per panel. So "~1 in 10" is a
     point estimate; the 95% bound is 1 in 3 (audit B3)
 - **On one drive, a 6–8 pt drop in canary accuracy is called on every seed; a ~3 pt drop mostly goes unseen.** Both
-    backbones; walk and IID read the same. A 5-seed comparison resolves ~2–4.5 pts
+    backbones; walk and IID read the same (P1.1.1)
+- **A 5-seed comparison resolves a sustained drop of ~1.5–3 pts**, sized by subtracting drops from healthy drives'
+    recorded readings, with no model damaged (P1.1.0)
 - Since P1.1.4 the canary is the **live alarm**; the readout ladder, read per regime, is the **referee** that judges
 
 :::
@@ -437,12 +440,12 @@ Deck.chart("ch-cka", (el) => {
 
 ::: {.column width="42%" .side}
 
-- Of every candidate, only **CKA drift** (how far the representation moved from a certified start) tracks damage
+- Of every candidate, only **CKA drift** (how far the representation moved from a certified start) tracks injected damage
     *and* stays quiet on a harmless control (P1.1.2)
-- Natural forgetting is **invisible at the output** but clear in **blocks 4–11**: 1.4–1.8× more drift, every seed
-    (P1.1.3)
-- Read alone, without a twin: **4 of 5** forgetting runs, also with the blocks **re-chosen out of sample**, leaving
-    each pair out (audit B1). Only five pairs, so P1.3 re-scores it on new data; the output catches 0
+- Natural forgetting is **invisible at the output** but clear in **blocks 4–11**: 1.4–1.8× more drift than its healthy
+    twin, every seed (P1.1.3)
+- As a deployed monitor must read it, against bands fitted on healthy runs, with no twin: **4 of 5** forgetting runs,
+    also with the blocks **re-chosen out of sample**. Only five pairs, so P1.3 re-scores it; the output catches 0
 - A **change detector**, not a quality reader. It now serves MAE's plasticity arm, still without a specificity
     anchor (→ P1.6)
 
@@ -1153,7 +1156,7 @@ cafl4ds · Phase 1 findings · P1.2 · <span class="audit" data-study="P1.2"></s
 - **The code:** P1.0's and P1.1's audits are closed; no result-changing bug, and the numbers recompute from raw data
 - **P1.3 can read degradation through labels**, on all four arms: bands hold on 15 fresh drives, and the referee
     resolves a 2-pt loss on a past regime (P1.1.4)
-- MAE's natural forgetting shows in the **middle blocks**: 5/5 against its twin, 4/5 alone out of sample (Phase 0's
+- MAE's natural forgetting shows in the **middle blocks**: 5/5 against its twin, 4/5 against healthy bands, out of sample (Phase 0's
     recipe)
 - Adapting **beats its frozen start** on SimSiam-objective backbones, strong start included; on DINO the gain is
     **BDD-specific**
@@ -1196,11 +1199,11 @@ cafl4ds · Phase 1 findings · P1.2 · <span class="audit" data-study="P1.2"></s
 ::: {.column width="52%" .side}
 
 1. **Audit P1.2.** It also settles the P1.1 numbers P1.2 repeats
-1. **P1.3, stability vs plasticity:** SimSiam on DINO, the MAE-init hybrid, MAE and DINO-init DINO over a longer
-    horizon; forgetting on JE, plasticity on MAE, every rung read through the drive, and **adapt once, then freeze** as
-    the control continuous learning must beat. **Gated on P1.1.4:** bands re-fitted on its retuned recipes, pools
-    sized, the 2-pt target pre-registered. On the same runs: does the stream degrade, and does the selection filter
-    move it?
+1. **P1.3.0, orientation:** settle how P1.3 measures before it measures: continuous referee scores, tasks per arm
+    chosen by sensitivity, the fine-tune rung's role, input resolution, a sharper canary, and the pools they need
+1. **P1.3.1, stability vs plasticity** on that setup: four arms over a longer horizon; forgetting on JE, plasticity on
+    MAE, and **adapt once, then freeze** as the control. **Gated** on bands re-fitted and pools sized. On the same
+    runs: does the stream degrade, and does the selection filter move it?
 1. **P1.4** reads collapse off P1.3's runs, with the collapse knobs as an ablation; **P1.5** sweeps the start and the
     pressure
 1. **P1.6, the monitor track,** beside P1.3 and into Phase 2: a label-free JE reader against the walk's own healthy
