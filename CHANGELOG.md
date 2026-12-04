@@ -5,6 +5,25 @@ All notable changes to this project are documented in this file.
 This file is managed by [Commitizen](https://commitizen-tools.github.io/commitizen/) and is updated automatically on
 each `poe bump` (driven by [Conventional Commits](https://www.conventionalcommits.org/)). Do not edit it by hand.
 
+## v0.35.0 (2026-12-04)
+
+### Feat
+
+- **P1.1.4**: Parts 2-4 read on all four arms; runs complete
+- **P1.1.4**: block-feature mode, launcher fix, restart handling and 1b notes
+- **P1.1.4**: Part 1b read, calibrated fine-tune check, Stage 2 branches
+- **P1.1.4**: per-group ladder reads on a chosen card; three-seed refined dose pilot
+- **P1.1.4**: split canary panels, referee check, fine-tune power, breadth, DINO damage
+
+### Fix
+
+- **P1.1**: G11 provenance recorded at launch, with the dirty state
+- **P1.1**: audit G2-G6, G11 remediation for P1.1.4
+- **P1.1**: B2 injects a sustained drop from step 10 as well as step 0
+- **P1.1.4**: pass lens_table its cache path in the per-block screen
+- **P1.1**: audit A2/A5 code fixes; A3, B2, B4, E2 analyses
+- **P1.1.4**: claim each ladder so a group queued on both cards reads it once
+
 ## v0.34.0 (2026-11-13)
 
 ### Feat
