@@ -1,0 +1,160 @@
+{
+  "schema_version": 1,
+  "study": "P1.1.1",
+  "backbone_family": "je",
+  "config": {
+    "backbone": "je",
+    "I": "from_scratch",
+    "warm": true,
+    "diet": "regime",
+    "order": "walk",
+    "block_size": null,
+    "stratified_canary": true,
+    "well_fraction": 0.5,
+    "well_overlap": 0.0,
+    "anchor": "wells/p110_deep/je_o0.0.pt",
+    "familiarity": {
+      "well_side": 0.0,
+      "drive_side": 0.0
+    },
+    "n_probe_query": {
+      "pooled": 405,
+      "daytime": 135,
+      "dawn_dusk": 135,
+      "night": 135
+    },
+    "A": "AcceptAll",
+    "seed": 0,
+    "img_size": 224,
+    "device": "hpu",
+    "gate_arms": false,
+    "branch": {
+      "checkpoint": "/workspace/outputs/p111/c6/dial_iid_alpha1.0_lr1e-4/checkpoints/s0/final.pt",
+      "phase": "recover",
+      "start_step": 0,
+      "damage": {
+        "mode": "none",
+        "k": 0,
+        "scale": 0.0,
+        "seed": 0,
+        "rel_change": 0.0
+      },
+      "pre": {
+        "step": -1.0,
+        "rankme": 11.986366271972656,
+        "mean_feature_var": 0.0007573736365884542,
+        "offdiag_cov": 0.00030458770925179124,
+        "uniformity": -0.8376308679580688,
+        "rankme_proj": 6.369834899902344,
+        "mean_feature_var_proj": 0.007141490932554007,
+        "offdiag_cov_proj": 0.005422855261713266,
+        "uniformity_proj": -0.8296018242835999,
+        "cka_drift": 0.10207188396534517,
+        "cosine_drift": 0.18720769882202148,
+        "cka_drift_proj": 0.3791213281579209,
+        "cosine_drift_proj": 0.3323169946670532,
+        "alignment": 0.05641292408108711,
+        "alignment_proj": 0.09468437731266022,
+        "knn_acc": 0.4691357910633087,
+        "knn_acc_daytime": 0.4888888895511627,
+        "knn_acc_dawn_dusk": 0.4444444477558136,
+        "knn_acc_night": 0.4740740656852722,
+        "linear_acc": 0.5358024835586548,
+        "linear_acc_daytime": 0.6000000238418579,
+        "linear_acc_dawn_dusk": 0.48148149251937866,
+        "linear_acc_night": 0.5259259343147278
+      },
+      "post": {
+        "step": -1.0,
+        "rankme": 11.986366271972656,
+        "mean_feature_var": 0.0007573736365884542,
+        "offdiag_cov": 0.00030458770925179124,
+        "uniformity": -0.8376308679580688,
+        "rankme_proj": 6.369834899902344,
+        "mean_feature_var_proj": 0.007141490932554007,
+        "offdiag_cov_proj": 0.005422855261713266,
+        "uniformity_proj": -0.8296018242835999,
+        "cka_drift": 0.10207188396534517,
+        "cosine_drift": 0.18720769882202148,
+        "cka_drift_proj": 0.3791213281579209,
+        "cosine_drift_proj": 0.3323169946670532,
+        "alignment": 0.05641292408108711,
+        "alignment_proj": 0.09468437731266022,
+        "knn_acc": 0.4691357910633087,
+        "knn_acc_daytime": 0.4888888895511627,
+        "knn_acc_dawn_dusk": 0.4444444477558136,
+        "knn_acc_night": 0.4740740656852722,
+        "linear_acc": 0.5358024835586548,
+        "linear_acc_daytime": 0.6000000238418579,
+        "linear_acc_dawn_dusk": 0.48148149251937866,
+        "linear_acc_night": 0.5259259343147278
+      }
+    }
+  },
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "n_rows": 180,
+  "channels": {
+    "label_free": [
+      "alignment",
+      "alignment_proj",
+      "cka_drift",
+      "cka_drift_proj",
+      "cosine_drift",
+      "cosine_drift_proj",
+      "grad_norm",
+      "mean_feature_var",
+      "mean_feature_var_proj",
+      "offdiag_cov",
+      "offdiag_cov_proj",
+      "rankme",
+      "rankme_proj",
+      "uniformity",
+      "uniformity_proj"
+    ],
+    "canary": [
+      "knn_acc",
+      "knn_acc_dawn_dusk",
+      "knn_acc_daytime",
+      "knn_acc_night",
+      "linear_acc",
+      "linear_acc_dawn_dusk",
+      "linear_acc_daytime",
+      "linear_acc_night"
+    ]
+  },
+  "tier_a_passed": {
+    "0": true,
+    "1": true,
+    "2": true
+  },
+  "tier_b_passed": {
+    "0": true,
+    "1": true,
+    "2": true
+  },
+  "git_sha": "b896df2c78af6242c2f363f7b9966ed4e52f553b",
+  "git_dirty": true,
+  "git_dirty_paths": [
+    "CLAUDE.md",
+    "docs/experiments/audits/P1.1.md",
+    "docs/experiments/latest-results/P1.1.1.md",
+    "docs/experiments/latest-results/P1.1.2.md",
+    "docs/experiments/latest-results/P1.1.md",
+    "docs/experiments/phase1/P1.1.1.md",
+    "docs/experiments/phase1/P1.1.2.md",
+    "docs/experiments/phase1/P1.1.3.md",
+    "docs/experiments/phase1/P1.3.0.md",
+    "docs/experiments/phase1/index.md",
+    "mkdocs.yaml",
+    "docs/experiments/phase1/P1.6-design.md",
+    "docs/experiments/phase1/artifacts/P1.1.1/queue5.sh",
+    "docs/experiments/phase1/artifacts/P1.1.1/queue6.sh"
+  ],
+  "n_seeds": 3,
+  "warm": true,
+  "eval_every": 1
+}

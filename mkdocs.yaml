@@ -126,6 +126,8 @@ nav:
       - P1.2.2 Adapt vs frozen (why adapting MAE loses - a recipe diagnosis): experiments/phase1/P1.2.2.md
       - P1.2.4 Adapt vs frozen (attribution and widening of the gain): experiments/phase1/P1.2.4.md
       - P1.2.5 Adapt vs frozen (strong starts - DINO-init, the payoff curve and a wider panel): experiments/phase1/P1.2.5.md
+      - P1.3.0 Stability-plasticity (orientation - how P1.3 measures, before it measures): experiments/phase1/P1.3.0.md
+      - P1.6 Health-monitor track (design notes): experiments/phase1/P1.6-design.md
 
   - Audits:
       - P0.2 (collapse mode): experiments/audits/P0.2.md

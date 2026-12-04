@@ -11,12 +11,12 @@ holds one section per item:
   a panel calibrated on the IID drives' night-block checkpoints. Damage is read immediately (the
   rebuilt post-damage state against step 65, no training between); healthy walks are read at the
   night-block checkpoints; the pooled backbone read faces the same grid and bar;
-* ``walk_null`` (item 2, preliminary) — pooled ``cka_drift`` calibrated on the 5 healthy *walk*
-  drives: their leave-one-out false alarms, then each walk branch's restart-free damage record read
-  against bands that leave its parent seed out;
+* ``walk_null`` (item 2) — pooled ``cka_drift`` calibrated on the 5 healthy *walk* drives: their
+  leave-one-out false alarms, then each walk branch's restart-free damage record read against bands
+  that leave its parent seed out;
 * ``lr_walk`` (item 4) — JE's lr-1e-4 walk minus its IID control, against the same gap at lr 3e-5
   (:func:`cafl4ds.cka_reads.gap_of_gaps`) — all four branch at step 65 with a fresh optimizer, so the
-  restart cancels;
+  restart cancels. Read on the backbone's ``cka_drift``, with the projector's (``also``) beside it;
 * ``middle`` (follow-up) — the middle-block panel item 5 points to, and the pooled backbone beside it,
   calibrated on the IID drives' leg checkpoints; every state read alone against it
   (:func:`cafl4ds.cka_reads.panel_read`): the healthy walks, each branch's post-damage and final state.
@@ -255,7 +255,7 @@ def _summarize(arms: dict[str, Any], walk_calls: list[Any]) -> dict[str, Any]:
     }
 
 
-# --- item 2: the walk-aware null (preliminary) --------------------------------------------------
+# --- item 2: the walk-aware null ----------------------------------------------------------------
 
 
 def walk_null(config: DictConfig) -> dict[str, Any]:
@@ -322,10 +322,18 @@ def walk_null(config: DictConfig) -> dict[str, Any]:
 
 
 def lr_walk(config: DictConfig) -> dict[str, Any]:
+    """Item 4 on the backbone's ``cka_drift``, with the same read on each ``also`` signal beside it."""
+    return {
+        **_lr_walk_read(config, "cka_drift"),
+        "also": {str(s): _lr_walk_read(config, str(s)) for s in config.lr_walk.get("also", [])},
+    }
+
+
+def _lr_walk_read(config: DictConfig, signal: str) -> dict[str, Any]:
     """The gap of gaps per seed at the drive's end (and its peak), with the canary's own gap of gaps."""
     bb, cfg = str(config.lr_walk.backbone), config.lr_walk
     skip = _skip(config, bb)
-    bands, grid = scalar_bands(config, bb, "cka_drift", skip)
+    bands, grid = scalar_bands(config, bb, signal, skip)
     runs = {
         f"{lr}_{order}": read_corpus(_path(str(cfg[lr][order])) / "corpus" / "health.csv")
         for lr in ("hi", "lo")
@@ -334,7 +342,7 @@ def lr_walk(config: DictConfig) -> dict[str, Any]:
     canary, window = str(cfg.canary), int(cfg.canary_window)
     per_seed: dict[str, Any] = {}
     for seed in _seeds(runs["hi_walk"]):
-        drift = {k: _by_step(rows, seed, "cka_drift") for k, rows in runs.items()}
+        drift = {k: _by_step(rows, seed, signal) for k, rows in runs.items()}
         acc = {k: _by_step(rows, seed, canary) for k, rows in runs.items()}
         steps = [s for s in sorted(set.intersection(*(set(v) for v in drift.values()))) if s not in skip]
         gaps = [
@@ -465,6 +473,8 @@ def _log(report: dict[str, Any]) -> None:
         logger.info(f"past {name}: c={panel['threshold']:.2f} loo={panel['fpr_loo']:.1f} {panel['summary']}")
     logger.info(f"walk_null: {report['walk_null']['summary']}")
     logger.info(f"lr_walk: {report['lr_walk']['summary']} (c={report['lr_walk']['threshold']:.2f})")
+    for signal, read in report["lr_walk"]["also"].items():
+        logger.info(f"lr_walk {signal}: {read['summary']} (c={read['threshold']:.2f})")
     for name, panel in report["middle"]["panels"].items():
         logger.info(f"middle {name}: c={panel['threshold']:.2f} {panel['summary']}")
 
