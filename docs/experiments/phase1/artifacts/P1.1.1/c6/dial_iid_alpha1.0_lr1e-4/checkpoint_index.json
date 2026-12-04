@@ -1,0 +1,10 @@
+[
+  {
+    "file": "step00100.pt",
+    "batches_seen": 35
+  },
+  {
+    "file": "final.pt",
+    "batches_seen": 54
+  }
+]

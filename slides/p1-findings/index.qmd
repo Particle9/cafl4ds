@@ -189,8 +189,8 @@ P1.1: can we <i>read</i> degradation on real data? &nbsp;·&nbsp; P1.2: is conti
 - **Canary:** a small labelled image set, never trained on. At every checkpoint inside the drive, kNN and a linear
     probe predict its scene (3 classes) from frozen features: a cheap, live alarm
 - **Health signals:** rank, drift, uniformity (label-free)
-- **Readout ladder** on held-out val: kNN, linear probe, few-shot, per regime. The **referee** that judges "information
-    lost" (P1.1.4)
+- **Readout ladder** on held-out val, per regime: kNN reads *geometry*, a linear probe *information*, short
+    fine-tunes *information plus trainability*. The **referee** that judges every degradation claim (P1.1.4)
 
 **A gain** is always the adapted model against **its own start, frozen**, on the same images, with seed × image
 intervals.
@@ -321,12 +321,12 @@ Deck.chart("ch-canary", (el) => {
 
 ::: {.column width="42%" .side}
 
-- From a **settled** pretrained model, a healthy drive moves the instruments little; the exception is a brief dip in
-    JE's linear canary when the drive restarts its optimizer (P1.1.0)
+- From a **settled** pretrained model, a healthy drive moves the instruments little, bar a brief canary dip at an
+    optimizer restart (P1.1.0)
 - **A single-drive rule** against healthy bands: 1–2 false alarms in 15 fresh drives per panel. So "~1 in 10" is a
     point estimate; the 95% bound is 1 in 3 (audit B3)
 - **On one drive, a 6–8 pt drop in canary accuracy is called on every seed; a ~3 pt drop mostly goes unseen.** Both
-    backbones; walk and IID read the same (P1.1.1)
+    backbones, walk and IID alike, for sudden damage; slow forgetting is likely harder (P1.1.1)
 - **A 5-seed comparison resolves a sustained drop of ~1.5–3 pts**, sized by subtracting drops from healthy drives'
     recorded readings, with no model damaged (P1.1.0)
 - Since P1.1.4 the canary is the **live alarm**; the readout ladder, read per regime, is the **referee** that judges
@@ -352,22 +352,23 @@ cafl4ds · Phase 1 findings · P1.1 · <span class="audit" data-study="P1.1"></s
 <script>
 Deck.chart("ch-compression", (el) => {
   const P = P1, C = P.C;
-  const rows = P.data("compression_vs_collapse"), arms = P.uniq(rows.map((r) => r.arm));
-  const series = [["Projector rank", C.blue], ["Backbone rank", C.yellow]].map(([surface, color]) => ({
-    type: "bar", name: surface, barGap: "10%", barCategoryGap: "30%", itemStyle: { color, borderRadius: 3 },
-    data: arms.map((a) => {
-      const r = rows.find((x) => x.arm === a && x.surface === surface);
-      return { value: r.change_pct, start: r.start, end: r.end,
-        label: { show: true, position: r.change_pct < 0 ? "bottom" : "top", formatter: P.signed(r.change_pct, 0) + "%", color: C.text, fontSize: 20 } };
-    }),
-    tooltip: { formatter: (p) => `${surface}<br>${p.data.start} → ${p.data.end}` },
-  }));
+  const rows = P.data("collapse_reversion");
+  const style = { "Correlated walk": [C.blue, "solid"], "Forced collapse, size-matched": [C.red, "solid"],
+    "Forced collapse, pass at its own lr": [C.red, "dotted"] };
+  const series = P.uniq(rows.map((r) => r.arm)).map((arm) => {
+    const [color, type] = style[arm];
+    return {
+      type: "line", name: arm, data: rows.filter((r) => r.arm === arm).map((r) => [r.step, r.gap]), symbolSize: 12,
+      lineStyle: { width: 4, color, type }, itemStyle: { color },
+      tooltip: { formatter: (p) => `${arm}<br>step ${p.value[0]}: gap ${P.signed(p.value[1], 2)}` },
+    };
+  });
   series.push(P.marks({ zeroY: true }));
   P.draw(el, {
-    title: P.title("54-step branch, 3 seeds (P1.1.1)"),
-    legend: P.legend(), grid: { left: 100, right: 30, top: 60, bottom: 120 },
-    xAxis: { type: "category", data: arms, axisLabel: { fontSize: 20, color: C.text } },
-    yAxis: P.axis("Change over the branch (%)", { min: -50, max: 8, scale: false, nameGap: 60 }),
+    title: P.title("60 shuffled steps after the drive: does the compression undo? (3 seeds, audit C6)"),
+    legend: P.legend(), grid: { left: 110, right: 30, top: 60, bottom: 150 },
+    xAxis: P.axis("Shuffled steps after the drive", { min: 0, max: 50, scale: false, axisLabel: { fontSize: 19, customValues: [0, 10, 50] }, axisTick: { customValues: [0, 10, 50] } }),
+    yAxis: P.axis("Projector uniformity gap to control", { nameGap: 72 }),
     series,
   });
 });
@@ -378,11 +379,13 @@ Deck.chart("ch-compression", (el) => {
 
 ::: {.column width="45%" .side}
 
-- The walk **compresses JE's projector**: rank falls ~23%
-- Over this 119-step drive it is **benign**: undone within 10 shuffled steps. Over a full pass the walk does cost kNN
+- The walk **compresses JE's projector** (rank −23%), and lowers the backbone's rank a little (~7–12% below IID, not
+    undone; audit C5)
+- Over this 119-step drive it is **benign**: undone within 10 shuffled steps, where a **forced collapse of the same
+    size keeps most of its gap**, even at its own faster rate (audit C6). Over a full pass the walk does cost kNN
     (P1.2), so "benign" is a short-horizon verdict (audit C3)
-- **Forced collapse** on this knob also cut the **backbone's** rank (−38%). But two other knobs collapse the projector
-    with the backbone's rank flat, so it is **no tiebreaker** (audit C4)
+- **Forced collapse** on this knob cut the **backbone's** rank by 38%. But two other knobs collapse the projector with
+    the backbone's rank flat, so it is **no tiebreaker** (audit C4)
 - **Read separately, as in Phase 0:** the projector calls collapse; the backbone's rank says whether it reached the
     encoder. P1.4 tests the knobs against the referee, as an ablation
 
@@ -445,9 +448,11 @@ Deck.chart("ch-cka", (el) => {
 - Natural forgetting is **invisible at the output** but clear in **blocks 4–11**: 1.4–1.8× more drift than its healthy
     twin, every seed (P1.1.3)
 - As a deployed monitor must read it, against bands fitted on healthy runs, with no twin: **4 of 5** forgetting runs,
-    also with the blocks **re-chosen out of sample**. Only five pairs, so P1.3 re-scores it; the output catches 0
-- A **change detector**, not a quality reader. It now serves MAE's plasticity arm, still without a specificity
-    anchor (→ P1.6)
+    also with the blocks **re-chosen out of sample**; the output catches 0. Only five pairs, and the healthy bands are
+    replay training, not a deployment's stream, so P1.3 re-scores it
+- A **change detector**, not a quality reader. On P1.3's MAE recipe it passes the damage screen (P1.1.4), but its
+    forgetting evidence is Phase 0's: there, its **sensitivity to a natural loss is untested** and nothing anchors its
+    specificity (→ P1.3 ablation, P1.6)
 
 :::
 
@@ -506,9 +511,12 @@ Deck.chart("ch-audit", (el) => {
 - **No result-changing bug.** Every headline number recomputes from the raw corpora, and every analysis re-runs to its
     promoted report
 - **Claims narrowed, no verdict moved:** the canary's power holds for sustained losses (B2), the false-alarm rate is a
-    point estimate (B3); the middle-block read, re-scored out of sample, stays 4 of 5 (B1)
+    point estimate (B3); the middle-block read, re-scored out of sample, stays 4 of 5 (B1); the walk's backbone rank is
+    not flat (C5)
 - **Later evidence carried back:** MAE's undersized decoder (C1), "benign" as a short-horizon verdict (C3), backbone
     rank withdrawn as a collapse tiebreaker (C4)
+- **One missing control, run:** a forced collapse given the walk's recovery pass does not undo, so the reversion behind
+    "benign" discriminates (C6)
 - **The structural gap became P1.1.4** (D1–D5), audited in turn (G): its gate holds; two canary readings corrected
 - **Closed: P1.1 complete, qualified.** Carried on: P1.3's gate, P1.4's collapse ablation, P1.6's label-free channel
 
@@ -566,10 +574,11 @@ Deck.chart("ch-coverage", (el) => {
 
 - P1.2 moved P1.3: longer passes, new recipes, a DINO start. **P1.1's method transfers; its numbers do not.** So
     P1.1.4 re-ran the method on P1.3's four arms (hover for detail)
-- **Label side: every arm holds its false-alarm bars** on 15 fresh healthy drives. P1.3 can read degradation through
-    labels on all four
-- **Label-free:** MAE (no specificity anchor) and DINO-init DINO (provisional). **None on the JE arms**, where P1.3
-    reads forgetting: a healthy walk moves them as far from IID as injected damage does
+- **Label side: every arm holds its false-alarm bars** on 15 fresh healthy drives, under the simplest label the
+    referee upholds. They barely depend on that choice: they hold under the old merged rule and a linear-only one too
+- **Label-free, per block only:** MAE (a recipe change confounds its one natural fire, and which reader passes hangs
+    on a rule set after the data) and DINO-init DINO (provisional). Neither has a specificity anchor. **None on the JE
+    arms**, where P1.3 reads forgetting: a healthy walk moves them as far from IID as injected damage does
 - **The canary is coarser than the referee:** on a past regime it can read a gain where the referee reads a loss
 
 :::
@@ -626,8 +635,7 @@ Deck.chart("ch-referee-tod", (el) => {
 - Once the stream **leaves daytime**, the walk's daytime read falls **1.8 pts** below IID (1.4 at the end): forgetting
     on a regime behind, the kind P1.3 is built to read
 - It already trailed by 0.8 at step 100, then closed. **One arm**; the others show no such loss on this read
-- **Three sizes now line up:** the gain from adapting (**2–4 pts**, P1.2), this loss (**1.4–1.8**), and what the
-    referee resolves (**~2**, best rung, largest slices)
+- **Three sizes now line up:** the gain from adapting (**2–4 pts**, P1.2), this loss (**1.4–1.8**), and what the referee resolves (**~2** on daytime frames, ~3 on dawn/dusk, best rung)
 - One pass cannot separate them. **That is P1.3's job:** a longer horizon, dense checkpoints, held-out pools sized to
     a 2-pt target in advance
 
@@ -672,7 +680,10 @@ A label-free reader is **not** part of the gate. Numbers bind their setup: when 
 
 - **Referee and canary:** the referee judges; the canary gets a modest upgrade (a continuous score, the traffic-light
     task) and stays the live alarm
-- **MAE:** blocks 4–11 pre-registered and scored on P1.3's drives, out of sample
+- **MAE:** blocks 4–11 scored out of sample on P1.3's drives; sensitivity needs a forgetting ablation, or stays
+    untested. DINO-init DINO's pass likewise
+- **The label, frozen in P1.3.0:** a fine-tune drop alone is a separate **trainability** flag (a healthy drive lost
+    3.4 pts with its information intact)
 - **P1.4:** collapse knobs as an ablation, projector and backbone read separately
 - **P1.6, the monitor track:** a JE reader scored against **the walk's own healthy spread**, MAE's specificity anchor,
     and lead time over the canary, ready by Phase 3
@@ -1154,9 +1165,8 @@ cafl4ds · Phase 1 findings · P1.2 · <span class="audit" data-study="P1.2"></s
 <h3 style="color: #4CAF50;">Trust</h3>
 
 - **The code:** P1.0's and P1.1's audits are closed; no result-changing bug, and the numbers recompute from raw data
-- **P1.3 can read degradation through labels**, on all four arms: bands hold on 15 fresh drives, and the referee
-    resolves a 2-pt loss on a past regime (P1.1.4)
-- MAE's natural forgetting shows in the **middle blocks**: 5/5 against its twin, 4/5 against healthy bands, out of sample (Phase 0's
+- **P1.3 can read degradation through labels**, on all four arms: bands hold on 15 fresh drives; the referee resolves ~2 pts on a past regime, ~3 on dawn/dusk
+- MAE's natural forgetting shows in the **middle blocks**: 5/5 against its twin, 4/5 against healthy (replay) bands, out of sample (Phase 0's
     recipe)
 - Adapting **beats its frozen start** on SimSiam-objective backbones, strong start included; on DINO the gain is
     **BDD-specific**
@@ -1177,7 +1187,8 @@ cafl4ds · Phase 1 findings · P1.2 · <span class="audit" data-study="P1.2"></s
 <div class="card red">
 <h3 style="color: #E63946;">Not yet</h3>
 
-- **No label-free forgetting reader on JE**, where P1.3 reads forgetting; P1.6 builds one against the walk's own spread
+- **No label-free forgetting reader on JE**, where P1.3 reads forgetting. MAE's and DINO-init DINO's (provisional)
+    readers pass **without a specificity anchor**. P1.6 builds both
 - **Natural forgetting so far:** 1.4–1.8 pts on one arm, at the edge of what the referee resolves
 - **Breadth:** 2–4 pts, firm on the gate tasks, on 0–2 of 4 panel tasks, so **Qualified**; gains below what the panel
     resolves: open, not ruled out
@@ -1199,8 +1210,8 @@ cafl4ds · Phase 1 findings · P1.2 · <span class="audit" data-study="P1.2"></s
 ::: {.column width="52%" .side}
 
 1. **Audit P1.2.** It also settles the P1.1 numbers P1.2 repeats
-1. **P1.3.0, orientation:** settle how P1.3 measures before it measures: continuous referee scores, tasks per arm
-    chosen by sensitivity, the fine-tune rung's role, input resolution, a sharper canary, and the pools they need
+1. **P1.3.0, orientation:** settle how P1.3 measures before it measures: continuous referee scores, tasks per arm chosen by sensitivity, the fine-tune protocol, **the label frozen** with trainability beside it, who
+    decides which damage branches count as damaged, input resolution, a sharper canary, and the pools they need
 1. **P1.3.1, stability vs plasticity** on that setup: four arms over a longer horizon; forgetting on JE, plasticity on
     MAE, and **adapt once, then freeze** as the control. **Gated** on bands re-fitted and pools sized. On the same
     runs: does the stream degrade, and does the selection filter move it?
