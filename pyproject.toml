@@ -35,8 +35,8 @@ Documentation = "https://aidotse.github.io/cafl4ds"
 # torchvision is pinned alongside torch: it must be built against the same torch/backend,
 # so it rides the same per-extra PyTorch wheel index (see [tool.uv.sources] below). On
 # Gaudi it likewise comes from the Habana base image, not from either extra.
-cpu = ["torch>=2.2", "torchvision>=0.17"]
-cu124 = ["torch>=2.2", "torchvision>=0.17"]
+cpu = ["torch>=2.2", "torchvision>=0.17", "tensordict>=0.14", "torchrl>=0.14"]
+cu124 = ["torch>=2.2", "torchvision>=0.17", "tensordict>=0.7,<0.8", "torchrl>=0.7,<0.8"]
 
 # Optional runtime feature: Hardware support for Gaudi HPUs
 # Install with: `uv sync --extra gaudi` (or `pip install .[gaudi]`)
@@ -67,6 +67,7 @@ dev = [
     "mkdocs-material>=9.5.42",
     "mkdocstrings[python]>=0.26.0",
     "genbadge[coverage,tests]>=1.1.1",
+    "matplotlib>=3.8",
     "pyarrow>=25.0.1",
 ]
 
@@ -204,7 +205,7 @@ bump_message = "bump: version $current_version → $new_version [skip ci]"
 # Dependency hygiene: flags unused / missing / transitive / misplaced dependencies
 [tool.deptry]
 known_first_party = ["cafl4ds"]
-extend_exclude = ["noxfile.py"] # dev-only orchestration, not shipped code — don't scan it.
+extend_exclude = ["noxfile.py", "notebooks"] # dev/colab-only orchestration, not shipped code.
 
 [tool.deptry.per_rule_ignores]
 # headroom-ai is optional agent/dev tooling, intentionally not imported by the package.
@@ -218,7 +219,8 @@ DEP003 = ["PIL"]
 # pyarrow is a dev/analysis extra: deploy_corpus.py imports it lazily and skips the parquet twin
 # gracefully when it is absent (health.csv is the portable primary), so it stays out of the wheel's
 # runtime requirements — see cafl4ds/deploy_corpus.py:_maybe_write_parquet.
-DEP004 = ["pytest", "pyarrow"]
+# matplotlib is a dev/analysis dependency used exclusively by plotting scripts under scripts/.
+DEP004 = ["pytest", "pyarrow", "matplotlib"]
 
 
 # --- Tasks: Quality gate ----------------------------------------------------------------------------------------------
