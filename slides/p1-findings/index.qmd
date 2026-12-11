@@ -67,7 +67,7 @@ exists, on to Phase 2. **No-Go** is a legitimate exit: the project reframes to *
 
 :::: {.columns}
 
-::: {.column width="62%"}
+::: {.column width="56%"}
 
 ```{=html}
 <div id="ch-status" class="chart tall"></div>
@@ -128,7 +128,7 @@ Deck.chart("ch-status", (el) => {
 
 :::
 
-::: {.column width="38%" .side .legs}
+::: {.column width="44%" .side .legs .tight}
 
 **The exit gate's three tests**
 
@@ -140,9 +140,10 @@ Deck.chart("ch-status", (el) => {
 
 - P1.0: <span class="audit" data-study="P1.0"></span>
 - P1.1: <span class="audit" data-study="P1.1"></span>; P1.1 closes complete (qualified), after P1.1.4 rebuilt the readers on P1.3's setup
-- P1.2: <span class="audit" data-study="P1.2"></span>; closes complete (qualified): in-domain, pretrained starts,
-    and the hybrid's scene gain, P1.2.4's Strong and kNN against the floor hold at the output only
-    (repaired MAE's small kNN shortfall excepted: it holds at every layer)
+- P1.2: <span class="audit" data-study="P1.2"></span>; closes complete (qualified): in-domain, pretrained starts;
+    the hybrid's scene gain holds against the floor's best layer in one run only (P1.2.4's confirmation); P1.2.4's
+    Strong and kNN against the floor hold at the output only (repaired MAE's small kNN shortfall excepted: it holds
+    at every layer)
 
 :::
 
@@ -195,7 +196,8 @@ P1.1: can we <i>read</i> degradation on real data? &nbsp;·&nbsp; P1.2: is adapt
     fine-tunes *information plus trainability*. The **referee** that judges every degradation claim (P1.1.4)
 
 **A gain** is the adapted model against **its own start, frozen**, and against the **best frozen off-the-shelf
-encoder**, with seed × image intervals. The gates read floors at their output; P1.2 also checks their **best layer**.
+encoder**, with seed × image intervals. The gates read floors at their output; P1.2 also checks their **best layer**, chosen on
+enough held-out images (cross-fit on val).
 
 :::
 
@@ -751,7 +753,7 @@ cafl4ds · Phase 1 findings · P1.2 · <span class="audit" data-study="P1.2"></s
 
 :::: {.columns}
 
-::: {.column width="62%"}
+::: {.column width="56%"}
 
 ```{=html}
 <div id="ch-layer" class="chart tall" style="height: calc(var(--slide-h) * 0.66);"></div>
@@ -792,15 +794,20 @@ Deck.chart("ch-layer", (el) => {
 
 :::
 
-::: {.column width="38%" .side}
+::: {.column width="44%" .side .tight}
 
-- **Why:** a deployment that freezes an encoder picks its readout layer for free; the gates read the frozen start at
+- **Why:** a deployment freezing an encoder picks its readout layer for free; the gates read the frozen start at
     its output
 - **The claim survives:** SimSiam on DINO at <span style="white-space: nowrap;">9e-5</span> beats every frozen floor at its best layer by **3–4 scene pts**; its traffic-light gain holds only against the output read
-- **The hybrid's scene gain is mostly a readout effect** (+2.5 → about +1, n.s.); its **traffic-light gain holds**
-- Traffic light's layer choice is noisy: read the conservative bound (blue)
-- Post hoc, a check on what the verdicts mean: they stand as run, and a claim it does not uphold is scoped **"at the
-    output"**. **P1.3 pre-registers a layer-chosen floor**
+- **Both hybrids' scene gains are mostly a readout effect** here (+2.5 → about +1, n.s.); traffic light holds. In
+    P1.2.4's own run (layers chosen by cross-fit on val), the protected hybrid's linear gain over B5 holds on both
+    tasks; on scene it also beats the strongest best-layer floor (supervised ViT-B, +1.9), but not in P1.2.5's repeat
+    (charted here)
+- **"Strong" (P1.2.4) is earned by the unprotected recipe only, and only against output-read floors;** at best
+    layers neither recipe has both halves. Verdicts stand, scoped **"at the output"**; **P1.3 pre-registers a
+    layer-chosen floor**
+- The selection set (150+150 frames) picks layers too noisily, most on traffic light: read blue. P1.2.4 picks by
+    cross-fit on val; P1.3 likewise, on enough held-out images
 
 :::
 
@@ -812,7 +819,7 @@ Deck.chart("ch-layer", (el) => {
 cafl4ds · Phase 1 findings · P1.2 · <span class="audit" data-study="P1.2"></span>
 :::
 
-## Fine-tunes re-read with 40 label draws: what held
+## 40 label draws: what held, and what appeared
 
 :::: {.columns}
 
@@ -841,7 +848,7 @@ Deck.chart("ch-draws", (el) => {
       label: { formatter: "MAE's FAIL bar", position: "end", color: C.orange, fontSize: P.FONT.note } }] } });
   P.draw(el, {
     legend: P.legend({ data: Object.values(style).map((s) => s[2]) }), grid: { left: 480, right: 40, top: 40, bottom: 130 },
-    xAxis: P.axis("fine-tune gain (pts, 95% interval incl. which frames were picked)", { min: -8, max: 4, scale: false }),
+    xAxis: P.axis("fine-tune gain (pts, 95% interval incl. which frames were picked)", { min: -8, max: 8, interval: 2, scale: false }),
     yAxis: { type: "value", min: -0.6, max: reads.length - 0.4, splitLine: { show: false },
       axisLabel: { customValues: idx, formatter: (v) => reads[v] ?? "", fontSize: 17, color: C.text }, axisTick: { customValues: idx } },
     series,
@@ -857,8 +864,10 @@ Deck.chart("ch-draws", (el) => {
 - **Why:** a fine-tune's score depends on which few labelled frames it gets. The first reads used 3 picks; 40 picks
     count that noise properly
 - **MAE's FAILs hold**, with room to spare (P1.2.1's recipe and P1.2.2's repair)
-- **JE's 100-shot effects hold, small and split:** a scene cost, a traffic-light gain, ~1 pt each
-- **JE's walk − IID 10-shot cost holds:** with its kNN cost, **degradation** by P1.1.4's label (uncorrected)
+- **JE, unprotected: 100-shot effects hold,** small and split (~1 pt each); **its walk − IID 10-shot cost holds,**
+    with its kNN cost, **degradation** by P1.1.4's label (uncorrected)
+- **JE, protected: the 10-shot gains appear,** +3.3 scene, +1.5 traffic light. Every rung gains over B5's output:
+    **8 of 8**, against 3 of 8 unprotected (P1.2.4)
 - **At 9e-5 the scene fine-tune costs hold; the traffic-light gain does not**
 - **P1.3 reads every fine-tune rung with tens of label draws**
 
@@ -916,7 +925,8 @@ Deck.chart("ch-curve", (el) => {
 
 - **Linear** pays by ~13k frames, peaks mid-drive and **holds** to the end
 - **Scene kNN** (what the selection filter reads by default, at the output) gains **from the first checkpoint** on both
-    SimSiam-objective arms at 3e-5, ~2–3 pts, then **gives it back** in the second half; P1.2.1's hybrid too
+    SimSiam-objective arms at 3e-5, ~2–3 pts, then **gives it back** in the second half; the unprotected hybrid
+    (P1.2.1) too
 - Traffic-light kNN does not erode; the unprotected and higher-rate drives give the early gain up **sooner** and end
     lower
 - **DINO's own objective**, against its frozen start: kNN builds all the way, linear stays flat
@@ -974,7 +984,7 @@ Deck.chart("ch-breadth", (el) => {
 Deck.chart("ch-sizes", (el) => {
   const P = P1, C = P.C;
   const rows = P.data("sizes"), order = ["under 1 patch", "1–4 patches", "4+ patches"];
-  const drives = ["SimSiam (DINO-init)", "JE (MAE-init)", "JE (MAE-init), P1.2.1 recipe", "MAE"];
+  const drives = ["SimSiam (DINO-init)", "JE (MAE-init)", "JE (MAE-init), unprotected (P1.2.1)", "MAE"];
   const { grid, title } = P.panels(2, { width: el.clientWidth, top: 100, bottom: 150, left: 90, titles: ["linear", "kNN"] });
   title.unshift(P.title("Gain by the object's size, 15 tasks (F1, exploratory)"));
   const mean = (g) => g.reduce((s, r) => s + r.delta, 0) / g.length;
@@ -1085,7 +1095,7 @@ Deck.chart("ch-regime", (el) => {
 cafl4ds · Phase 1 findings · P1.2 · <span class="audit" data-study="P1.2"></span>
 :::
 
-## BDD-specific; best-layer floors converge
+## BDD-specific; on scene, best-layer floors converge
 
 :::: {.columns}
 
@@ -1162,10 +1172,12 @@ Deck.chart("ch-floors", (el) => {
 ::::
 
 ::: {.side}
-**SimSiam on DINO is BDD-specific** against both controls; **MAE-init JE** reads MIXED with the protections and
-BDD-specific without (the controls keep some street content, so both are conservative). **At their best layer the
-floors converge:** B5's kNN gap to DINO shrinks from 7.0 to 2.2 pts, and three of four adapted arms, read at their own
-best layer, sit level with their floor's best kNN.
+**SimSiam on DINO is BDD-specific** against both controls; **MAE-init JE** reads MIXED on the protected recipe,
+BDD-specific on the unprotected one (both conservative: the controls keep some street content). **The controls do not
+differ in novelty:** both are as far from ImageNet (MAE reconstruction error 0.261, 0.259), so content is the likeliest
+remaining difference. BDD (0.282) is further, so whether data as novel would do is open (P1.2.4). **On scene, at their best layer, the floors converge:**
+B5's kNN gap to DINO shrinks from 7.0 to about 2 pts, and three of four adapted arms sit level with their floor's best
+kNN. Not on traffic light.
 :::
 
 <div class="setup-note">Setup: one pass of BDD train at 224 px, a fixed domain, the handover recipes. P1.3 retunes and lengthens the horizon: one-pass results, not how adaptation behaves in general.</div>
@@ -1348,11 +1360,11 @@ cafl4ds · Phase 1 findings · P1.2 · <span class="audit" data-study="P1.2"></s
 
 :::: {.columns}
 
-::: {.column width="52%" .side}
+::: {.column width="56%" .side}
 
 1. **P1.3.0, orientation:** settle how P1.3 measures before it measures: continuous referee scores, tasks per arm, the
     fine-tune protocol, **the label frozen** with trainability beside it, input resolution, a sharper canary, the pools
-1. **From P1.2:** a frozen floor read at a **layer fixed in advance**, with kNN at the output and at chosen layers as
+1. **From P1.2:** a frozen floor read at a **layer fixed in advance**, chosen on enough held-out images, with kNN at the output and at chosen layers as
     evidence for the **selection filter's layer**; **tens of label draws** per fine-tune rung;
     fine-tunes on IID drives too; a check against the reference implementation; DINO's objective with its drift fix
 1. **P1.3.1, stability vs plasticity** on that setup: four arms over a longer horizon; forgetting on JE, plasticity on
@@ -1365,7 +1377,7 @@ cafl4ds · Phase 1 findings · P1.2 · <span class="audit" data-study="P1.2"></s
 
 :::
 
-::: {.column width="48%"}
+::: {.column width="44%"}
 
 <div class="card">
 <h3 style="color: #FECB00;">For discussion</h3>

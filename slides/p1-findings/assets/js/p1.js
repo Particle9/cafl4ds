@@ -15,7 +15,7 @@
   };
   const ARM = {
     "JE (MAE-init)": C.blue,
-    "JE (MAE-init), P1.2.1 recipe": "#90CAF9",
+    "JE (MAE-init), unprotected (P1.2.1)": "#90CAF9",
     "SimSiam (DINO-init)": C.yellow,
     "DINO (DINO-init)": C.green,
     MAE: C.orange,

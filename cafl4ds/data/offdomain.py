@@ -26,6 +26,7 @@ still loads after the archive is deleted (P1.2.4 deletes them to free disk).
 
 from __future__ import annotations
 
+import csv
 import hashlib
 import io
 import json
@@ -302,3 +303,116 @@ class Places365Source(OffDomainSource):
                     handle = tar.extractfile(info)
                     if handle is not None:
                         yield info.name, handle.read()
+
+
+class EPICKitchensSource(OffDomainSource):
+    """EPIC-KITCHENS-55 RGB frames — P1.2.4's novelty control (A4): egocentric kitchen video, no road content.
+
+    Each video's frames come as one tar (``<video>.tar`` in ``archive``, a directory) of ``./frame_<10 digits>.jpg``.
+    Listing millions of tar members to build an eligible set would mean reading every archive twice, so the draw is
+    made over frame *positions* instead: a video holds ``floor(duration * fps)`` frames by ``video_info``, the last
+    ``tail_margin`` of them left out in case the count runs over. ``n_images`` positions are drawn (``seed``)
+    uniformly over all eligible frames of ``videos``, so longer videos give more frames. ``exclude`` is unused: the
+    dataset holds no road content.
+    """
+
+    name = "epic_kitchens"
+
+    def __init__(
+        self, video_info: str, videos: list[str] | None = None, tail_margin: float = 0.02, **kwargs: object
+    ) -> None:
+        """``video_info``: ``EPIC_video_info.csv``; ``videos``: the videos to draw from (``None`` = all listed)."""
+        super().__init__(**kwargs)  # type: ignore[arg-type]
+        self.video_info = Path(video_info)
+        self.videos = None if videos is None else sorted(str(v) for v in videos)
+        self.tail_margin = float(tail_margin)
+
+    def frame_counts(self) -> dict[str, int]:
+        """Eligible frames per video, in sorted video order."""
+        rows = {r["video"]: r for r in csv.DictReader(self.video_info.read_text(encoding="utf-8").splitlines())}
+        names = self.videos if self.videos is not None else sorted(rows)
+        unknown = set(names) - set(rows)
+        if unknown:
+            raise ValueError(f"epic_kitchens: unknown videos {sorted(unknown)[:5]}.")
+        return {v: int(float(rows[v]["duration"]) * float(rows[v]["fps"]) * (1 - self.tail_margin)) for v in names}
+
+    def eligible(self) -> list[str]:
+        """Not materialised (millions of frames); :meth:`selected` draws positions directly."""
+        raise NotImplementedError("epic_kitchens draws frame positions; use selected().")
+
+    def selected(self) -> list[str]:
+        """``n_images`` members ``<video>/./frame_<n>.jpg``, uniform over every eligible frame, in sorted order."""
+        counts = self.frame_counts()
+        total = sum(counts.values())
+        if total < self.n_images:
+            raise ValueError(f"epic_kitchens: only {total} eligible frames for n_images={self.n_images}.")
+        draw = np.sort(np.random.default_rng(self.seed).choice(total, size=self.n_images, replace=False))
+        edges = np.cumsum([0, *counts.values()])
+        videos = list(counts)
+        out = []
+        for d in draw:
+            v = int(np.searchsorted(edges, d, side="right")) - 1
+            out.append(f"{videos[v]}/./frame_{int(d - edges[v]) + 1:010d}.jpg")
+        return sorted(out)
+
+    def _cache_path(self) -> Path | None:
+        path = super()._cache_path()
+        if path is None or self.videos is None:
+            return path
+        tag = hashlib.sha256(json.dumps(self.videos).encode()).hexdigest()[:8]
+        return path.with_name(path.stem + f"_v{tag}" + path.suffix)
+
+    def read(self, members: list[str]) -> Iterator[tuple[str, bytes]]:
+        """One sequential pass over each needed video's tar, yielding its selected frames."""
+        by_video: dict[str, set[str]] = {}
+        for m in members:
+            video, frame = m.split("/", 1)
+            by_video.setdefault(video, set()).add(frame)
+        for video, frames in sorted(by_video.items()):
+            found = 0
+            with tarfile.open(self.archive / f"{video}.tar", mode="r|") as tar:
+                for info in tar:
+                    if info.name in frames:
+                        handle = tar.extractfile(info)
+                        if handle is not None:
+                            found += 1
+                            yield f"{video}/{info.name}", handle.read()
+            if found != len(frames):
+                raise ValueError(f"epic_kitchens: {video}.tar holds {found} of its {len(frames)} drawn frames.")
+
+
+class CaltechCameraTrapsSource(OffDomainSource):
+    """Caltech Camera Traps — P1.2.4's novelty fallback (A4): fixed wildlife cameras, day and infrared night.
+
+    ``archive`` is a directory of the downloaded JPEGs (LILA serves them one by one; only the drawn ones are fetched),
+    ``labels`` the ``caltech_camera_traps.json.zip`` metadata. Images with an annotation in ``exclude`` (``car``) are
+    left out.
+    """
+
+    name = "caltech_camera_traps"
+
+    def __init__(self, labels: str, **kwargs: object) -> None:
+        """``labels``: ``caltech_camera_traps.json.zip`` (or the extracted JSON)."""
+        super().__init__(**kwargs)  # type: ignore[arg-type]
+        self.labels = Path(labels)
+
+    def _metadata(self) -> Any:  # noqa: ANN401 — the parsed JSON
+        if self.labels.suffix == ".zip":
+            with zipfile.ZipFile(self.labels) as z:
+                return json.loads(z.read(z.namelist()[0]))
+        return json.loads(self.labels.read_text(encoding="utf-8"))
+
+    def eligible(self) -> list[str]:
+        """Every image with no annotation in an excluded category."""
+        data = self._metadata()
+        names = {c["id"]: c["name"] for c in data["categories"]}
+        unknown = set(self.exclude) - set(names.values())
+        if unknown:
+            raise ValueError(f"caltech_camera_traps: unknown excluded categories {sorted(unknown)}.")
+        bad = {a["image_id"] for a in data["annotations"] if names[a["category_id"]] in self.exclude}
+        return sorted(im["file_name"] for im in data["images"] if im["id"] not in bad)
+
+    def read(self, members: list[str]) -> Iterator[tuple[str, bytes]]:
+        """Read the downloaded files."""
+        for name in members:
+            yield name, (self.archive / name).read_bytes()

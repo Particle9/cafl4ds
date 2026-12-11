@@ -8,7 +8,8 @@ numbers change, and whenever the phase index or an audit changes: the status sli
 Each table cites its source. Everything is read from tracked files: the phase index and audits, the promoted run
 artifacts under docs/experiments/phase1/artifacts/ (including the P1.2 audit's re-reads: the layer-chosen floors, the
 student floor and the 40-label-draw fine-tunes), and, where a substudy doc's table is the record (P1.1.1, P1.2.1,
-P1.2.2, P1.2.4 linear gates), numbers transcribed from that doc.
+P1.2.2, P1.2.4 linear gates), numbers transcribed from that doc. P1.2.4's protected-recipe fine-tunes at 40 label
+draws come from P1.2.4/layers.json.
 """
 
 from __future__ import annotations
@@ -367,21 +368,25 @@ def gates() -> None:
     P1.2.1 / P1.2.2 / P1.2.4 from their docs' tables; P1.2.5 from P1.2.5/adaptation_report.json and partG.json.
     """
     rows = [
-        ("P1.2.1", "JE (MAE-init), first recipe", "scene", 0.025, 0.008, 0.041),
-        ("P1.2.1", "JE (MAE-init), first recipe", "traffic light", 0.040, 0.022, 0.061),
+        ("P1.2.1", "JE (MAE-init), unprotected recipe", "scene", 0.025, 0.008, 0.041),
+        ("P1.2.1", "JE (MAE-init), unprotected recipe", "traffic light", 0.040, 0.022, 0.061),
         ("P1.2.1", "MAE, first recipe", "scene", -0.043, -0.060, -0.026),
         ("P1.2.1", "MAE, first recipe", "traffic light", -0.011, -0.030, 0.007),
         ("P1.2.2", "MAE, repaired recipe", "scene", -0.014, -0.029, 0.002),
         ("P1.2.2", "MAE, repaired recipe", "traffic light", -0.005, -0.023, 0.012),
-        ("P1.2.4", "JE (MAE-init), protections", "scene", 0.038, 0.023, 0.053),
-        ("P1.2.4", "JE (MAE-init), protections", "traffic light", 0.031, 0.011, 0.051),
+        ("P1.2.4", "JE (MAE-init), protected recipe", "scene", 0.038, 0.023, 0.053),
+        ("P1.2.4", "JE (MAE-init), protected recipe", "traffic light", 0.031, 0.011, 0.051),
     ]
     out = [{"study": s, "arm": a, "task": t, "delta": d, "lo": lo, "hi": hi} for s, a, t, d, lo, hi in rows]
     for rel, study, names in (
         (
             "P1.2.5/adaptation_report.json",
             "P1.2.5",
-            {"mae_je": "JE (MAE-init), re-run", "dino_simsiam": "SimSiam (DINO-init)", "dino_dino": "DINO (DINO-init)"},
+            {
+                "mae_je": "JE (MAE-init), protected recipe",
+                "dino_simsiam": "SimSiam (DINO-init)",
+                "dino_dino": "DINO (DINO-init)",
+            },
         ),
         (
             "P1.2.5/partG.json",
@@ -389,7 +394,7 @@ def gates() -> None:
             {
                 "dino_simsiam_p9e-5": "SimSiam (DINO-init), lr 9e-5",
                 "dino_simsiam_np": "SimSiam (DINO-init), no protections",
-                "mae_je_np": "JE (MAE-init), no protections",
+                "mae_je_np": "JE (MAE-init), unprotected recipe",
             },
         ),
     ):
@@ -460,7 +465,7 @@ def sizes() -> None:
     drives = (
         ("partF_p125_sizes.json", "dino_simsiam", "SimSiam (DINO-init)"),
         ("partF_p125_sizes.json", "mae_je", "JE (MAE-init)"),
-        ("partF_p121_sizes.json", "je", "JE (MAE-init), P1.2.1 recipe"),
+        ("partF_p121_sizes.json", "je", "JE (MAE-init), unprotected (P1.2.1)"),
         ("partF_p121_sizes.json", "mae", "MAE"),
     )
     rows = []
@@ -570,8 +575,8 @@ def student_floor() -> None:
 LAYER_ARMS = (
     ("dino_init_simsiam_9e-5_claim", "SimSiam (DINO-init), lr 9e-5"),
     ("dino_init_simsiam_3e-5", "SimSiam (DINO-init), lr 3e-5"),
-    ("mae_init_je_p121", "JE (MAE-init), P1.2.1 recipe"),
-    ("mae_init_je_protected_p125", "JE (MAE-init), protections"),
+    ("mae_init_je_p121", "JE (MAE-init), unprotected"),
+    ("mae_init_je_protected_p125", "JE (MAE-init), protected (P1.2.5 repeat)"),
 )
 
 
@@ -606,7 +611,8 @@ def draws() -> None:
 
     Both are scored draw-aware: 95% intervals that count which labelled frames were picked.
 
-    Source: P1.2.2/draws.json (`draw_aware`), P1.2.1/draws.json and P1.2.5/draws_9e-5.json (`ci95`).
+    Source: P1.2.2/draws.json (`draw_aware`), P1.2.1/draws.json and P1.2.5/draws_9e-5.json (`ci95`), and P1.2.4's
+    protected recipe against B5 from P1.2.4/layers.json (`draws40`, `lo`/`hi`).
     """
     tl = "presence_cell:traffic light"
     picks = (
@@ -614,9 +620,13 @@ def draws() -> None:
         ("P1.2.2/draws.json", None, f"{tl}|ft10", "MAE, repaired (P1.2.2) · traffic light · 10-shot"),
         ("P1.2.1/draws.json", "mae_minus_b5", "scene|ft100", "MAE (P1.2.1) · scene · 100-shot"),
         ("P1.2.1/draws.json", "mae_minus_b5", f"{tl}|ft100", "MAE (P1.2.1) · traffic light · 100-shot"),
-        ("P1.2.1/draws.json", "je_minus_b5", "scene|ft100", "JE (P1.2.1) · scene · 100-shot"),
-        ("P1.2.1/draws.json", "je_minus_b5", f"{tl}|ft100", "JE (P1.2.1) · traffic light · 100-shot"),
-        ("P1.2.1/draws.json", "je_walk_minus_iid", "scene|ft10", "JE (P1.2.1), walk − IID · scene · 10-shot"),
+        ("P1.2.1/draws.json", "je_minus_b5", "scene|ft100", "JE, unprotected (P1.2.1) · scene · 100-shot"),
+        ("P1.2.1/draws.json", "je_minus_b5", f"{tl}|ft100", "JE, unprotected (P1.2.1) · traffic light · 100-shot"),
+        ("P1.2.1/draws.json", "je_walk_minus_iid", "scene|ft10", "JE, unprotected, walk − IID · scene · 10-shot"),
+        ("P1.2.4/layers.json", "draws40", "scene|ft10", "JE, protected (P1.2.4) · scene · 10-shot"),
+        ("P1.2.4/layers.json", "draws40", "scene|ft100", "JE, protected (P1.2.4) · scene · 100-shot"),
+        ("P1.2.4/layers.json", "draws40", "traffic_light|ft10", "JE, protected (P1.2.4) · traffic light · 10-shot"),
+        ("P1.2.4/layers.json", "draws40", "traffic_light|ft100", "JE, protected (P1.2.4) · traffic light · 100-shot"),
         ("P1.2.5/draws_9e-5.json", "walk_minus_floor", "scene|ft10", "SimSiam (DINO-init), 9e-5 · scene · 10-shot"),
         ("P1.2.5/draws_9e-5.json", "walk_minus_floor", "scene|ft100", "SimSiam (DINO-init), 9e-5 · scene · 100-shot"),
         (
@@ -632,7 +642,12 @@ def draws() -> None:
         by_n = (src[contrast] if contrast else src)[key]
         for n in ("3", "40"):
             c = by_n[n]
-            lo, hi = c["draw_aware"] if "draw_aware" in c else c["ci95"]
+            if "draw_aware" in c:
+                lo, hi = c["draw_aware"]
+            elif "ci95" in c:
+                lo, hi = c["ci95"]
+            else:
+                lo, hi = c["lo"], c["hi"]
             rows.append({"read": label, "draws": int(n), "delta": c["delta"], "lo": lo, "hi": hi})
     write("draws", rows)
 

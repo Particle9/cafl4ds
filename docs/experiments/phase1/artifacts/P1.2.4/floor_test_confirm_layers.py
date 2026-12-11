@@ -24,7 +24,7 @@ from cafl4ds import adaptation
 O = Path("outputs")
 CONFIRM = O / "p124/confirm/ladder/je"
 BLOCKS = O / "p12audit/b1/val"
-FLOORS = ["dino", "sup"]
+FLOORS = ["b5", "dino", "sup"]
 LAYERS = Path(__file__).parents[1] / "P1.2.5/layer_floors.json"
 TASKS = ["scene", "presence_cell:traffic light"]
 LAYER_TASK = {"scene": "scene", "presence_cell:traffic light": "traffic_light"}
