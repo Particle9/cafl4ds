@@ -1,0 +1,459 @@
+{
+  "n": 2000,
+  "seed": 0,
+  "geometry": "centre-crop 16:9, squash to 224",
+  "datasets": {
+    "imagenette": {
+      "nre": {
+        "mean": 0.2322,
+        "lo": 0.2268,
+        "hi": 0.2377
+      },
+      "mse": {
+        "mean": 0.2384,
+        "lo": 0.2323,
+        "hi": 0.2447
+      },
+      "trivial": {
+        "mean": 1.1242,
+        "lo": 1.1009,
+        "hi": 1.1482
+      },
+      "n_images": 2000,
+      "brightness": 0.4419,
+      "grey": 0.0515,
+      "nre_contrast_matched": {
+        "nre": 0.2567,
+        "coverage": 1.0
+      },
+      "n_available": 9469,
+      "road": "ImageNet classes incl. garbage truck (no filter; an anchor)",
+      "licence": "ImageNet terms (fast.ai subset), research use"
+    },
+    "eurosat": {
+      "nre": {
+        "mean": 0.3222,
+        "lo": 0.3103,
+        "hi": 0.3345
+      },
+      "mse": {
+        "mean": 0.0266,
+        "lo": 0.0248,
+        "hi": 0.0284
+      },
+      "trivial": {
+        "mean": 0.1344,
+        "lo": 0.1263,
+        "hi": 0.1423
+      },
+      "n_images": 2000,
+      "brightness": 0.375,
+      "grey": 0.0,
+      "nre_contrast_matched": {
+        "nre": 0.2259,
+        "coverage": 0.5
+      },
+      "n_available": 27000,
+      "road": "Highway class present (no filter; an anchor)",
+      "licence": "MIT"
+    },
+    "dtd": {
+      "nre": {
+        "mean": 0.3961,
+        "lo": 0.3857,
+        "hi": 0.407
+      },
+      "mse": {
+        "mean": 0.222,
+        "lo": 0.2117,
+        "hi": 0.2327
+      },
+      "trivial": {
+        "mean": 0.643,
+        "lo": 0.6183,
+        "hi": 0.6689
+      },
+      "n_images": 2000,
+      "brightness": 0.4739,
+      "grey": 0.103,
+      "nre_contrast_matched": {
+        "nre": 0.3758,
+        "coverage": 1.0
+      },
+      "n_available": 5640,
+      "road": "none (textures)",
+      "licence": "research use only"
+    },
+    "coco": {
+      "nre": {
+        "mean": 0.2606,
+        "lo": 0.2551,
+        "hi": 0.2661
+      },
+      "mse": {
+        "mean": 0.2603,
+        "lo": 0.2539,
+        "hi": 0.2668
+      },
+      "trivial": {
+        "mean": 1.0822,
+        "lo": 1.0603,
+        "hi": 1.1046
+      },
+      "n_images": 2000,
+      "brightness": 0.4409,
+      "grey": 0.0335,
+      "nre_contrast_matched": {
+        "nre": 0.2759,
+        "coverage": 0.9
+      },
+      "road": "A1's street filter",
+      "licence": "CC BY 4.0 annotations, Flickr images"
+    },
+    "places365": {
+      "nre": {
+        "mean": 0.259,
+        "lo": 0.253,
+        "hi": 0.2648
+      },
+      "mse": {
+        "mean": 0.2558,
+        "lo": 0.2498,
+        "hi": 0.2619
+      },
+      "trivial": {
+        "mean": 1.0721,
+        "lo": 1.0515,
+        "hi": 1.093
+      },
+      "n_images": 2000,
+      "brightness": 0.4313,
+      "grey": 0.034,
+      "nre_contrast_matched": {
+        "nre": 0.2729,
+        "coverage": 0.9
+      },
+      "road": "A1's category filter",
+      "licence": "research use"
+    },
+    "bdd": {
+      "nre": {
+        "mean": 0.2824,
+        "lo": 0.2767,
+        "hi": 0.2881
+      },
+      "mse": {
+        "mean": 0.1777,
+        "lo": 0.1735,
+        "hi": 0.1817
+      },
+      "trivial": {
+        "mean": 0.8078,
+        "lo": 0.7853,
+        "hi": 0.8295
+      },
+      "n_images": 2000,
+      "brightness": 0.2733,
+      "grey": 0.052,
+      "nre_contrast_matched": {
+        "nre": 0.2824,
+        "coverage": 1.0
+      },
+      "n_available": 61239,
+      "road": "driving",
+      "licence": "BDD100K licence, research use"
+    },
+    "bdd_daytime": {
+      "nre": {
+        "mean": 0.2142,
+        "lo": 0.2105,
+        "hi": 0.218
+      },
+      "mse": {
+        "mean": 0.2419,
+        "lo": 0.2386,
+        "hi": 0.2455
+      },
+      "trivial": {
+        "mean": 1.1959,
+        "lo": 1.1842,
+        "hi": 1.208
+      },
+      "n_images": 2000,
+      "brightness": 0.4119,
+      "grey": 0.0005,
+      "nre_contrast_matched": {
+        "nre": 0.2169,
+        "coverage": 0.6
+      },
+      "n_available": 29488
+    },
+    "bdd_dawn_dusk": {
+      "nre": {
+        "mean": 0.163,
+        "lo": 0.1593,
+        "hi": 0.1667
+      },
+      "mse": {
+        "mean": 0.1917,
+        "lo": 0.1886,
+        "hi": 0.1948
+      },
+      "trivial": {
+        "mean": 1.3196,
+        "lo": 1.302,
+        "hi": 1.3373
+      },
+      "n_images": 2000,
+      "brightness": 0.351,
+      "grey": 0.0015,
+      "nre_contrast_matched": {
+        "nre": 0.2141,
+        "coverage": 0.8
+      },
+      "n_available": 4469
+    },
+    "bdd_night": {
+      "nre": {
+        "mean": 0.3702,
+        "lo": 0.3649,
+        "hi": 0.3754
+      },
+      "mse": {
+        "mean": 0.1127,
+        "lo": 0.1098,
+        "hi": 0.1157
+      },
+      "trivial": {
+        "mean": 0.3283,
+        "lo": 0.3192,
+        "hi": 0.3373
+      },
+      "n_images": 2000,
+      "brightness": 0.1178,
+      "grey": 0.128,
+      "nre_contrast_matched": {
+        "nre": 0.3469,
+        "coverage": 0.6
+      },
+      "n_available": 27282
+    },
+    "idsia_trails": {
+      "nre": {
+        "mean": 0.2272,
+        "lo": 0.2217,
+        "hi": 0.2325
+      },
+      "mse": {
+        "mean": 0.2393,
+        "lo": 0.2335,
+        "hi": 0.245
+      },
+      "trivial": {
+        "mean": 1.2314,
+        "lo": 1.2047,
+        "hi": 1.2566
+      },
+      "n_images": 2000,
+      "brightness": 0.4117,
+      "grey": 0.008,
+      "nre_contrast_matched": {
+        "nre": 0.2946,
+        "coverage": 1.0
+      },
+      "road": "no traffic; trails from alpine paths to unpaved forest roads (no labels to filter)",
+      "licence": "CC BY 4.0",
+      "capture": "head-mounted hiking video (GoPro / Bluefox, 3 per hiker), Swiss Alps",
+      "n_available": 108148,
+      "passes_for_drive": 0.52,
+      "sample_mb_per_image": 0.11,
+      "drive_download_gb": 6.1
+    },
+    "noaa_psnf": {
+      "nre": {
+        "mean": 0.0623,
+        "lo": 0.0597,
+        "hi": 0.065
+      },
+      "mse": {
+        "mean": 0.0128,
+        "lo": 0.0121,
+        "hi": 0.0135
+      },
+      "trivial": {
+        "mean": 0.2216,
+        "lo": 0.2147,
+        "hi": 0.2292
+      },
+      "n_images": 2000,
+      "brightness": 0.4435,
+      "grey": 0.0025,
+      "nre_contrast_matched": {
+        "nre": 0.0583,
+        "coverage": 0.5
+      },
+      "road": "none (underwater)",
+      "licence": "CDLA-Permissive-1.0",
+      "capture": "fixed underwater video at shellfish farms, Puget Sound",
+      "n_available": 77739,
+      "passes_for_drive": 0.72,
+      "sample_mb_per_image": 0.099,
+      "drive_download_gb": 5.6
+    },
+    "birdsai": {
+      "nre": {
+        "mean": 0.2655,
+        "lo": 0.2572,
+        "hi": 0.2736
+      },
+      "mse": {
+        "mean": 0.0557,
+        "lo": 0.0529,
+        "hi": 0.0586
+      },
+      "trivial": {
+        "mean": 0.2541,
+        "lo": 0.2363,
+        "hi": 0.2732
+      },
+      "n_images": 2000,
+      "brightness": 0.4823,
+      "grey": 1.0,
+      "nre_contrast_matched": {
+        "nre": 0.2593,
+        "coverage": 0.6
+      },
+      "road": "none labelled (savanna; vehicles not annotated)",
+      "licence": "CDLA-Permissive-1.0",
+      "capture": "night thermal-infrared drone video, Southern Africa (real frames only)",
+      "n_available": 61994,
+      "passes_for_drive": 0.9,
+      "sample_mb_per_image": 0.065,
+      "drive_download_gb": 3.6
+    },
+    "fathomnet": {
+      "nre": {
+        "mean": 0.1824,
+        "lo": 0.1738,
+        "hi": 0.1909
+      },
+      "mse": {
+        "mean": 0.0711,
+        "lo": 0.0674,
+        "hi": 0.075
+      },
+      "trivial": {
+        "mean": 0.5884,
+        "lo": 0.5718,
+        "hi": 0.6052
+      },
+      "n_images": 2000,
+      "brightness": 0.3491,
+      "grey": 0.506,
+      "nre_contrast_matched": {
+        "nre": 0.176,
+        "coverage": 0.9
+      },
+      "road": "none (deep sea)",
+      "licence": "per image: CC0-1.0 / CC-BY-4.0 / CC-BY-NC-ND-4.0",
+      "capture": "ROV and drop-camera video frames, artificial light at depth",
+      "n_available": 472057,
+      "passes_for_drive": 0.12,
+      "sample_mb_per_image": 2.071,
+      "drive_download_gb": 116.0
+    },
+    "cct_night": {
+      "nre": {
+        "mean": 0.1134,
+        "lo": 0.1096,
+        "hi": 0.1174
+      },
+      "mse": {
+        "mean": 0.0396,
+        "lo": 0.0373,
+        "hi": 0.0421
+      },
+      "trivial": {
+        "mean": 0.3832,
+        "lo": 0.371,
+        "hi": 0.3954
+      },
+      "n_images": 2000,
+      "brightness": 0.2542,
+      "grey": 0.979,
+      "nre_contrast_matched": {
+        "nre": 0.1151,
+        "coverage": 0.7
+      },
+      "road": "car-labelled images excluded; some cameras face trails or roadsides",
+      "licence": "CDLA-Permissive-1.0",
+      "capture": "motion-triggered camera traps 21:00-04:59, mostly infrared",
+      "n_available": 65146,
+      "passes_for_drive": 0.86,
+      "sample_mb_per_image": 0.336,
+      "drive_download_gb": 18.8
+    },
+    "mvtec_ad": {
+      "nre": {
+        "mean": 0.2148,
+        "lo": 0.2036,
+        "hi": 0.2264
+      },
+      "mse": {
+        "mean": 0.0631,
+        "lo": 0.0601,
+        "hi": 0.066
+      },
+      "trivial": {
+        "mean": 0.737,
+        "lo": 0.709,
+        "hi": 0.7646
+      },
+      "n_images": 2000,
+      "brightness": 0.4081,
+      "grey": 0.2525,
+      "nre_contrast_matched": {
+        "nre": 0.2124,
+        "coverage": 0.8
+      },
+      "road": "none (industrial objects and textures)",
+      "licence": "CC BY-NC-SA 4.0",
+      "capture": "fixed-camera inspection close-ups, 15 categories, train + test images",
+      "n_available": 5354,
+      "passes_for_drive": 10.46,
+      "sample_mb_per_image": 0.972,
+      "drive_download_gb": 5.3
+    },
+    "visa": {
+      "nre": {
+        "mean": 0.1944,
+        "lo": 0.1877,
+        "hi": 0.2013
+      },
+      "mse": {
+        "mean": 0.1302,
+        "lo": 0.1263,
+        "hi": 0.1341
+      },
+      "trivial": {
+        "mean": 0.9525,
+        "lo": 0.926,
+        "hi": 0.9783
+      },
+      "n_images": 2000,
+      "brightness": 0.3466,
+      "grey": 0.0,
+      "nre_contrast_matched": {
+        "nre": 0.1668,
+        "coverage": 0.6
+      },
+      "road": "none (industrial objects)",
+      "licence": "CC BY 4.0",
+      "capture": "fixed-camera inspection close-ups, 12 categories, normal + anomaly images",
+      "n_available": 10821,
+      "passes_for_drive": 5.18,
+      "sample_mb_per_image": 0.178,
+      "drive_download_gb": 1.9
+    }
+  }
+}

@@ -1175,7 +1175,7 @@ Deck.chart("ch-floors", (el) => {
 **SimSiam on DINO is BDD-specific** against both controls; **MAE-init JE** reads MIXED on the protected recipe,
 BDD-specific on the unprotected one (both conservative: the controls keep some street content). **The controls do not
 differ in novelty:** both are as far from ImageNet (MAE reconstruction error 0.261, 0.259), so content is the likeliest
-remaining difference. BDD (0.282) is further, so whether data as novel would do is open (P1.2.4). **On scene, at their best layer, the floors converge:**
+remaining difference. BDD reads 0.282, but only through its dark night frames: the measure mostly tracks contrast, so whether BDD is newer to the model is open (P1.2.4). **On scene, at their best layer, the floors converge:**
 B5's kNN gap to DINO shrinks from 7.0 to about 2 pts, and three of four adapted arms sit level with their floor's best
 kNN. Not on traffic light.
 :::
