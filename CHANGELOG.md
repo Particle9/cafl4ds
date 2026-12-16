@@ -5,6 +5,18 @@ All notable changes to this project are documented in this file.
 This file is managed by [Commitizen](https://commitizen-tools.github.io/commitizen/) and is updated automatically on
 each `poe bump` (driven by [Conventional Commits](https://www.conventionalcommits.org/)). Do not edit it by hand.
 
+## v0.36.0 (2026-12-16)
+
+### Feat
+
+- **slides**: P1.2 section as a story arc, with MAE's decoder and F3 slides
+- **slides**: plot P1.2.5's claim arm on the curve and breadth slides
+- **P1.2.5**: review-pass artifacts; cross-fit floors, 40-draw repeat, FDR, DINO bands, selection noise
+
+### Fix
+
+- **P1.2-audit**: label-draw bootstrap, DINO student copy, report guard, latent defects
+
 ## v0.35.0 (2026-12-04)
 
 ### Feat
