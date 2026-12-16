@@ -663,7 +663,7 @@ def draws() -> None:
     tl = "presence_cell:traffic light"
     picks: tuple[tuple[str, str | tuple[str, ...] | None, str, str], ...] = (
         ("P1.2.2/draws.json", None, "scene|ft100", "MAE, repaired (P1.2.2) · scene · 100-shot"),
-        ("P1.2.2/draws.json", None, f"{tl}|ft10", "MAE, repaired (P1.2.2) · traffic light · 10-shot"),
+        ("P1.2.2/draws.json", None, f"{tl}|ft100", "MAE, repaired (P1.2.2) · traffic light · 100-shot"),
         ("P1.2.1/draws.json", "mae_minus_b5", "scene|ft100", "MAE (P1.2.1) · scene · 100-shot"),
         ("P1.2.1/draws.json", "mae_minus_b5", f"{tl}|ft100", "MAE (P1.2.1) · traffic light · 100-shot"),
         ("P1.2.1/draws.json", "je_minus_b5", "scene|ft100", "JE, unprotected (P1.2.1) · scene · 100-shot"),
@@ -711,6 +711,85 @@ def draws() -> None:
                 lo, hi = c["lo"], c["hi"]
             rows.append({"read": label, "draws": int(n), "delta": c["delta"], "lo": lo, "hi": hi})
     write("draws", rows)
+
+
+def mae_decoder() -> None:
+    """P1.2.2: why adapting MAE lost to B5, and what the paper's decoder repaired.
+
+    `mae_arms`: each one-seed arm's scene 100-shot fine-tune minus B5 on the selection set, with its image-bootstrap
+    95% interval, transcribed from P1.2.2.md's arms table (the per-arm summaries in P1.2.2/select/*/summary.json carry
+    the point reads but not the intervals). `mae_blocks`: scene linear and kNN, adapted minus B5 read at the same block,
+    on val, 5 seeds; the small decoder is P1.2.1's walk, the large one P1.2.2's confirmation. Source:
+    P1.2.2/blocks_dec512.json (`cells[...].small_decoder_same_layer_delta`, `.same_layer_delta`).
+    """
+    arms = (
+        ("P1.2.1's recipe (lr 1e-4)", "small", -0.067, -0.099, -0.038),
+        ("lr ⅓×", "small", -0.059, -0.090, -0.030),
+        ("lr 3×", "small", -0.092, -0.127, -0.057),
+        ("warmup", "small", -0.063, -0.094, -0.033),
+        ("protections", "small", -0.045, -0.072, -0.019),
+        ("paper's decoder", "large", -0.014, -0.039, 0.010),
+        ("paper's decoder + protections", "large", -0.007, -0.029, 0.015),
+    )
+    write("mae_arms", [{"arm": a, "decoder": d, "delta": v, "lo": lo, "hi": hi} for a, d, v, lo, hi in arms])
+    cells = load("P1.2.2/blocks_dec512.json")["cells"]
+    layers = [f"block{i:02d}" for i in range(4, 13)] + ["output"]
+    rows = []
+    for rung in ("linear", "knn"):
+        c = cells[f"scene|{rung}"]
+        for key, dec in (
+            ("small_decoder_same_layer_delta", "64-d × 2 (P1.2.1)"),
+            ("same_layer_delta", "512-d × 8 + protections (P1.2.2)"),
+        ):
+            for layer in layers:
+                d = c[key][layer]
+                label = "out" if layer == "output" else str(int(layer[5:]))
+                rows.append(
+                    {"rung": rung, "decoder": dec, "layer": label, "delta": d["delta"], "lo": d["lo"], "hi": d["hi"]}
+                )
+    write("mae_blocks", rows)
+
+
+F3_DRIVES = (
+    ("mae_je", "JE (MAE-init), 3e-5", "gentle"),
+    ("dino_simsiam", "SimSiam (DINO-init), 3e-5", "gentle"),
+    ("dino_simsiam_p9e-5", "SimSiam (DINO-init), 9e-5", "plastic"),
+    ("mae_je_np", "JE (MAE-init), unprotected", "plastic"),
+    ("dino_simsiam_np", "SimSiam (DINO-init), unprotected", "plastic"),
+)
+
+
+def f3() -> None:
+    """P1.2.5 Part F3: adapt once or keep learning, on scene, for P1.2.5's five drives.
+
+    Three reads per drive, each "kept learning minus frozen earlier" in points: night linear and night 10-shot (kept
+    learning from step 846, before night, to the end; window `tracking`), and pooled kNN (kept learning from step 423
+    to the end; window `early_freeze`). `bh05` marks the reads that survive Benjamini-Hochberg at 5% in the F3 family.
+    Sources: P1.2.5/partF3_windows.json (`drives.<drive>.scene.<rung>.<window>`), P1.2.5/fdr_check.json
+    (`families.F3.reads`, which lists every read with p < 0.10).
+    """
+    win = load("P1.2.5/partF3_windows.json")["drives"]
+    kept = {r["id"]: r["bh05"] for r in load("P1.2.5/fdr_check.json")["families"]["F3"]["reads"]}
+    rows = []
+    for drive, label, kind in F3_DRIVES:
+        for rung, window, read in (
+            ("linear", "tracking", "night · linear"),
+            ("ft10", "tracking", "night · 10-shot"),
+            ("knn", "early_freeze", "all frames · kNN"),
+        ):
+            d = win[drive]["scene"][rung][window]
+            rows.append(
+                {
+                    "drive": label,
+                    "kind": kind,
+                    "read": read,
+                    "delta": d["delta"],
+                    "lo": d["lo"],
+                    "hi": d["hi"],
+                    "bh05": kept.get(f"{drive}|scene|{rung}|{window}", False),
+                }
+            )
+    write("f3", rows)
 
 
 def floors() -> None:
@@ -783,6 +862,8 @@ if __name__ == "__main__":
         draws,
         floors,
         protections,
+        mae_decoder,
+        f3,
     ):
         fn()
     OUT.write_text(
