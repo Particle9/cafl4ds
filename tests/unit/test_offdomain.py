@@ -14,7 +14,13 @@ import pytest
 import torch
 from PIL import Image
 
-from cafl4ds.data.offdomain import COCOSource, Places365Source, crop_to_aspect
+from cafl4ds.data.offdomain import (
+    CaltechCameraTrapsSource,
+    COCOSource,
+    EPICKitchensSource,
+    Places365Source,
+    crop_to_aspect,
+)
 from cafl4ds.data.regime import RegimeStream
 
 
@@ -117,3 +123,64 @@ def test_places_filters_categories_reads_the_tar_and_feeds_a_regime_stream(tmp_p
             exclude=["street"],
             crop_aspect=1.0,
         ).selected()
+
+
+def _epic(tmp_path: Path) -> tuple[Path, Path]:
+    """Two videos: A with 100 frames listed (1 s at 100 fps), B with 50; each tar holds exactly its frames."""
+    info = tmp_path / "info.csv"
+    info.write_text("video,resolution,duration,fps\nA,1920x1080,1.0,100\nB,1920x1080,0.5,100\n", encoding="utf-8")
+    root = tmp_path / "rgb"
+    root.mkdir()
+    for video, n in (("A", 100), ("B", 50)):
+        with tarfile.open(root / f"{video}.tar", "w") as tar:
+            for i in range(1, n + 1):
+                data = _jpeg(32, 18, i % 250)
+                entry = tarfile.TarInfo(f"./frame_{i:010d}.jpg")
+                entry.size = len(data)
+                tar.addfile(entry, io.BytesIO(data))
+    return info, root
+
+
+def test_epic_draws_frame_positions_over_the_listed_videos_and_reads_them(tmp_path: Path) -> None:
+    """The draw stays inside each video's eligible frames, spans both videos, and every drawn frame is read."""
+    info, root = _epic(tmp_path)
+    kwargs: dict[str, Any] = {
+        "video_info": str(info),
+        "archive": str(root),
+        "n_images": 60,
+        "exclude": [],
+        "crop_aspect": 16 / 9,
+        "img_size": 8,
+        "workers": 1,
+        "tail_margin": 0.1,
+    }
+    source = EPICKitchensSource(**kwargs)
+    assert source.frame_counts() == {"A": 90, "B": 45}
+    drawn = source.selected()
+    assert len(set(drawn)) == 60 and {d.split("/")[0] for d in drawn} == {"A", "B"}
+    assert all(int(d[-14:-4]) <= {"A": 90, "B": 45}[d[0]] for d in drawn)
+    assert source.load().images.shape == (60, 3, 8, 8)
+    only_b = EPICKitchensSource(**{**kwargs, "videos": ["B"], "n_images": 10}).selected()
+    assert all(d.startswith("B/") for d in only_b)
+    with pytest.raises(ValueError):
+        EPICKitchensSource(**{**kwargs, "n_images": 136}).selected()
+    with pytest.raises(ValueError):
+        EPICKitchensSource(**{**kwargs, "videos": ["C"]}).frame_counts()
+
+
+def test_camera_traps_drop_excluded_labels_and_read_the_downloaded_files(tmp_path: Path) -> None:
+    """Images annotated `car` are left out; the drawn files are read from the directory."""
+    labels = tmp_path / "labels.json"
+    images = [{"id": f"i{k}", "file_name": f"i{k}.jpg"} for k in range(6)]
+    anns = [{"image_id": f"i{k}", "category_id": 30} for k in range(6)] + [{"image_id": "i2", "category_id": 33}]
+    cats = [{"id": 30, "name": "empty"}, {"id": 33, "name": "car"}]
+    labels.write_text(json.dumps({"images": images, "annotations": anns, "categories": cats}), encoding="utf-8")
+    root = tmp_path / "images"
+    root.mkdir()
+    for im in images:
+        (root / im["file_name"]).write_bytes(_jpeg(40, 30, 20))
+    source = CaltechCameraTrapsSource(
+        labels=str(labels), archive=str(root), n_images=4, exclude=["car"], crop_aspect=16 / 9, img_size=8, workers=1
+    )
+    assert source.eligible() == ["i0.jpg", "i1.jpg", "i3.jpg", "i4.jpg", "i5.jpg"]
+    assert source.load().images.shape == (4, 3, 8, 8)
