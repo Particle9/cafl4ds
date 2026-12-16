@@ -1,0 +1,1519 @@
+{
+  "checks": {
+    "same_pool": true,
+    "output_repeats_ladder": {
+      "mae_je": {
+        "linear": true,
+        "knn": true
+      },
+      "dino_simsiam": {
+        "linear": true,
+        "knn": true
+      },
+      "mae_je_np": {
+        "linear": true,
+        "knn": true
+      },
+      "dino_simsiam_p9e-5": {
+        "linear": true,
+        "knn": true
+      }
+    },
+    "repeats_report": {
+      "mae_je": {
+        "equal": true,
+        "max_abs_diff": {
+          "coco|scene": 0.0,
+          "coco|traffic_light": 0.0,
+          "places365|scene": 0.0,
+          "places365|traffic_light": 0.0
+        }
+      },
+      "dino_simsiam": {
+        "equal": true,
+        "max_abs_diff": {
+          "coco|scene": 0.0,
+          "coco|traffic_light": 0.0,
+          "places365|scene": 0.0,
+          "places365|traffic_light": 0.0
+        }
+      },
+      "mae_je_np": {
+        "equal": true,
+        "max_abs_diff": {
+          "coco|scene": 0.0,
+          "coco|traffic_light": 0.0,
+          "places365|scene": 0.0,
+          "places365|traffic_light": 0.0
+        }
+      },
+      "dino_simsiam_p9e-5": {
+        "equal": true,
+        "max_abs_diff": {
+          "coco|scene": 0.0,
+          "coco|traffic_light": 0.0,
+          "places365|scene": 0.0,
+          "places365|traffic_light": 0.0
+        }
+      }
+    }
+  },
+  "arms": {
+    "mae_je": {
+      "tasks": {
+        "linear": {
+          "scene": {
+            "iid_crossfit_layers": [
+              "block12",
+              "block12"
+            ],
+            "coco": {
+              "output": {
+                "delta": 0.0131,
+                "lo": -0.003,
+                "hi": 0.0286,
+                "p_one_sided": 0.0545
+              },
+              "crossfit": {
+                "delta": 0.0157,
+                "lo": -0.0014,
+                "hi": 0.0322,
+                "p_one_sided": 0.0367,
+                "control_layers": [
+                  "block09",
+                  "block10"
+                ]
+              },
+              "conservative": {
+                "delta": 0.0129,
+                "lo": -0.0035,
+                "hi": 0.029,
+                "p_one_sided": 0.0645,
+                "control_val_best": "block09"
+              }
+            },
+            "places365": {
+              "output": {
+                "delta": -0.0004,
+                "lo": -0.0129,
+                "hi": 0.0123,
+                "p_one_sided": 0.5299
+              },
+              "crossfit": {
+                "delta": 0.0016,
+                "lo": -0.0109,
+                "hi": 0.0141,
+                "p_one_sided": 0.3972,
+                "control_layers": [
+                  "output",
+                  "output"
+                ]
+              },
+              "conservative": {
+                "delta": 0.0016,
+                "lo": -0.0109,
+                "hi": 0.0141,
+                "p_one_sided": 0.3972,
+                "control_val_best": "output"
+              }
+            }
+          },
+          "traffic_light": {
+            "iid_crossfit_layers": [
+              "output",
+              "output"
+            ],
+            "coco": {
+              "output": {
+                "delta": 0.0171,
+                "lo": -0.0015,
+                "hi": 0.0354,
+                "p_one_sided": 0.0362
+              },
+              "crossfit": {
+                "delta": 0.0194,
+                "lo": -0.0006,
+                "hi": 0.0398,
+                "p_one_sided": 0.0292,
+                "control_layers": [
+                  "output",
+                  "block06"
+                ]
+              },
+              "conservative": {
+                "delta": 0.0142,
+                "lo": -0.0056,
+                "hi": 0.0333,
+                "p_one_sided": 0.0775,
+                "control_val_best": "block06"
+              }
+            },
+            "places365": {
+              "output": {
+                "delta": 0.0193,
+                "lo": 0.0031,
+                "hi": 0.036,
+                "p_one_sided": 0.0117
+              },
+              "crossfit": {
+                "delta": 0.0166,
+                "lo": -0.0028,
+                "hi": 0.036,
+                "p_one_sided": 0.0437,
+                "control_layers": [
+                  "block08",
+                  "block06"
+                ]
+              },
+              "conservative": {
+                "delta": 0.0137,
+                "lo": -0.0055,
+                "hi": 0.0331,
+                "p_one_sided": 0.0795,
+                "control_val_best": "block06"
+              }
+            }
+          }
+        },
+        "knn": {
+          "scene": {
+            "iid_crossfit_layers": [
+              "block10",
+              "block10"
+            ],
+            "coco": {
+              "output": {
+                "delta": 0.0077,
+                "lo": -0.0092,
+                "hi": 0.0255,
+                "p_one_sided": 0.1902
+              },
+              "crossfit": {
+                "delta": -0.0008,
+                "lo": -0.0144,
+                "hi": 0.0134,
+                "p_one_sided": 0.5354,
+                "control_layers": [
+                  "block10",
+                  "block10"
+                ]
+              },
+              "conservative": {
+                "delta": -0.0008,
+                "lo": -0.0144,
+                "hi": 0.0134,
+                "p_one_sided": 0.5354,
+                "control_val_best": "block10"
+              }
+            },
+            "places365": {
+              "output": {
+                "delta": -0.0086,
+                "lo": -0.0304,
+                "hi": 0.0115,
+                "p_one_sided": 0.7891
+              },
+              "crossfit": {
+                "delta": -0.003,
+                "lo": -0.0219,
+                "hi": 0.016,
+                "p_one_sided": 0.6088,
+                "control_layers": [
+                  "block11",
+                  "block11"
+                ]
+              },
+              "conservative": {
+                "delta": -0.003,
+                "lo": -0.0219,
+                "hi": 0.016,
+                "p_one_sided": 0.6088,
+                "control_val_best": "block11"
+              }
+            }
+          },
+          "traffic_light": {
+            "iid_crossfit_layers": [
+              "block10",
+              "block11"
+            ],
+            "coco": {
+              "output": {
+                "delta": 0.0163,
+                "lo": -0.003,
+                "hi": 0.0356,
+                "p_one_sided": 0.046
+              },
+              "crossfit": {
+                "delta": 0.0241,
+                "lo": 0.0079,
+                "hi": 0.0397,
+                "p_one_sided": 0.0022,
+                "control_layers": [
+                  "block06",
+                  "block10"
+                ]
+              },
+              "conservative": {
+                "delta": 0.0128,
+                "lo": -0.0028,
+                "hi": 0.0278,
+                "p_one_sided": 0.0585,
+                "control_val_best": "block09"
+              }
+            },
+            "places365": {
+              "output": {
+                "delta": 0.0068,
+                "lo": -0.0118,
+                "hi": 0.0251,
+                "p_one_sided": 0.2522
+              },
+              "crossfit": {
+                "delta": 0.0187,
+                "lo": 0.0033,
+                "hi": 0.0338,
+                "p_one_sided": 0.0107,
+                "control_layers": [
+                  "block07",
+                  "block10"
+                ]
+              },
+              "conservative": {
+                "delta": 0.012,
+                "lo": -0.0028,
+                "hi": 0.0264,
+                "p_one_sided": 0.0595,
+                "control_val_best": "block10"
+              }
+            }
+          }
+        }
+      },
+      "verdicts": {
+        "linear": {
+          "output": {
+            "controls": {
+              "coco": {
+                "verdict": "MIXED",
+                "holm": {
+                  "scene": false,
+                  "presence_cell:traffic light": false
+                },
+                "max_upper": 0.0354
+              },
+              "places365": {
+                "verdict": "STREAM-SPECIFIC",
+                "holm": {
+                  "scene": false,
+                  "presence_cell:traffic light": true
+                },
+                "max_upper": 0.036
+              }
+            },
+            "claim": "MIXED"
+          },
+          "crossfit": {
+            "controls": {
+              "coco": {
+                "verdict": "MIXED",
+                "holm": {
+                  "scene": false,
+                  "presence_cell:traffic light": false
+                },
+                "max_upper": 0.0398
+              },
+              "places365": {
+                "verdict": "MIXED",
+                "holm": {
+                  "scene": false,
+                  "presence_cell:traffic light": false
+                },
+                "max_upper": 0.036
+              }
+            },
+            "claim": "MIXED"
+          },
+          "conservative": {
+            "controls": {
+              "coco": {
+                "verdict": "MIXED",
+                "holm": {
+                  "scene": false,
+                  "presence_cell:traffic light": false
+                },
+                "max_upper": 0.0333
+              },
+              "places365": {
+                "verdict": "MIXED",
+                "holm": {
+                  "scene": false,
+                  "presence_cell:traffic light": false
+                },
+                "max_upper": 0.0331
+              }
+            },
+            "claim": "MIXED"
+          }
+        },
+        "knn": {
+          "output": {
+            "controls": {
+              "coco": {
+                "verdict": "MIXED",
+                "holm": {
+                  "scene": false,
+                  "presence_cell:traffic light": false
+                },
+                "max_upper": 0.0356
+              },
+              "places365": {
+                "verdict": "MIXED",
+                "holm": {
+                  "scene": false,
+                  "presence_cell:traffic light": false
+                },
+                "max_upper": 0.0251
+              }
+            },
+            "claim": "MIXED"
+          },
+          "crossfit": {
+            "controls": {
+              "coco": {
+                "verdict": "STREAM-SPECIFIC",
+                "holm": {
+                  "scene": false,
+                  "presence_cell:traffic light": true
+                },
+                "max_upper": 0.0397
+              },
+              "places365": {
+                "verdict": "STREAM-SPECIFIC",
+                "holm": {
+                  "scene": false,
+                  "presence_cell:traffic light": true
+                },
+                "max_upper": 0.0338
+              }
+            },
+            "claim": "STREAM-SPECIFIC"
+          },
+          "conservative": {
+            "controls": {
+              "coco": {
+                "verdict": "MIXED",
+                "holm": {
+                  "scene": false,
+                  "presence_cell:traffic light": false
+                },
+                "max_upper": 0.0278
+              },
+              "places365": {
+                "verdict": "MIXED",
+                "holm": {
+                  "scene": false,
+                  "presence_cell:traffic light": false
+                },
+                "max_upper": 0.0264
+              }
+            },
+            "claim": "MIXED"
+          }
+        }
+      }
+    },
+    "dino_simsiam": {
+      "tasks": {
+        "linear": {
+          "scene": {
+            "iid_crossfit_layers": [
+              "block11",
+              "output"
+            ],
+            "coco": {
+              "output": {
+                "delta": 0.0198,
+                "lo": 0.0047,
+                "hi": 0.0347,
+                "p_one_sided": 0.0052
+              },
+              "crossfit": {
+                "delta": 0.0096,
+                "lo": -0.0048,
+                "hi": 0.0242,
+                "p_one_sided": 0.0912,
+                "control_layers": [
+                  "block08",
+                  "block10"
+                ]
+              },
+              "conservative": {
+                "delta": 0.0008,
+                "lo": -0.0137,
+                "hi": 0.0154,
+                "p_one_sided": 0.4456,
+                "control_val_best": "block10"
+              }
+            },
+            "places365": {
+              "output": {
+                "delta": 0.0103,
+                "lo": -0.0027,
+                "hi": 0.0236,
+                "p_one_sided": 0.06
+              },
+              "crossfit": {
+                "delta": 0.0011,
+                "lo": -0.0115,
+                "hi": 0.0137,
+                "p_one_sided": 0.4376,
+                "control_layers": [
+                  "block11",
+                  "block11"
+                ]
+              },
+              "conservative": {
+                "delta": 0.0011,
+                "lo": -0.0115,
+                "hi": 0.0137,
+                "p_one_sided": 0.4376,
+                "control_val_best": "block11"
+              }
+            }
+          },
+          "traffic_light": {
+            "iid_crossfit_layers": [
+              "block12",
+              "output"
+            ],
+            "coco": {
+              "output": {
+                "delta": 0.0309,
+                "lo": 0.0131,
+                "hi": 0.048,
+                "p_one_sided": 0.0002
+              },
+              "crossfit": {
+                "delta": 0.031,
+                "lo": 0.0138,
+                "hi": 0.0485,
+                "p_one_sided": 0.0002,
+                "control_layers": [
+                  "block09",
+                  "block08"
+                ]
+              },
+              "conservative": {
+                "delta": 0.0189,
+                "lo": 0.0014,
+                "hi": 0.0359,
+                "p_one_sided": 0.017,
+                "control_val_best": "block08"
+              }
+            },
+            "places365": {
+              "output": {
+                "delta": 0.027,
+                "lo": 0.0107,
+                "hi": 0.044,
+                "p_one_sided": 0.0007
+              },
+              "crossfit": {
+                "delta": 0.0263,
+                "lo": 0.0101,
+                "hi": 0.0425,
+                "p_one_sided": 0.001,
+                "control_layers": [
+                  "block12",
+                  "block08"
+                ]
+              },
+              "conservative": {
+                "delta": 0.0166,
+                "lo": -0.0005,
+                "hi": 0.0337,
+                "p_one_sided": 0.029,
+                "control_val_best": "block08"
+              }
+            }
+          }
+        },
+        "knn": {
+          "scene": {
+            "iid_crossfit_layers": [
+              "block06",
+              "block09"
+            ],
+            "coco": {
+              "output": {
+                "delta": -0.0016,
+                "lo": -0.0183,
+                "hi": 0.0159,
+                "p_one_sided": 0.5709
+              },
+              "crossfit": {
+                "delta": -0.0034,
+                "lo": -0.0151,
+                "hi": 0.0086,
+                "p_one_sided": 0.7196,
+                "control_layers": [
+                  "block06",
+                  "block06"
+                ]
+              },
+              "conservative": {
+                "delta": -0.0034,
+                "lo": -0.0151,
+                "hi": 0.0086,
+                "p_one_sided": 0.7196,
+                "control_val_best": "block06"
+              }
+            },
+            "places365": {
+              "output": {
+                "delta": 0.0049,
+                "lo": -0.0122,
+                "hi": 0.0219,
+                "p_one_sided": 0.2814
+              },
+              "crossfit": {
+                "delta": -0.0002,
+                "lo": -0.0109,
+                "hi": 0.0109,
+                "p_one_sided": 0.5191,
+                "control_layers": [
+                  "block06",
+                  "block06"
+                ]
+              },
+              "conservative": {
+                "delta": -0.0002,
+                "lo": -0.0109,
+                "hi": 0.0109,
+                "p_one_sided": 0.5191,
+                "control_val_best": "block06"
+              }
+            }
+          },
+          "traffic_light": {
+            "iid_crossfit_layers": [
+              "block06",
+              "block09"
+            ],
+            "coco": {
+              "output": {
+                "delta": 0.0152,
+                "lo": -0.0016,
+                "hi": 0.0326,
+                "p_one_sided": 0.0415
+              },
+              "crossfit": {
+                "delta": 0.0017,
+                "lo": -0.0109,
+                "hi": 0.0138,
+                "p_one_sided": 0.4031,
+                "control_layers": [
+                  "block06",
+                  "block08"
+                ]
+              },
+              "conservative": {
+                "delta": -0.0035,
+                "lo": -0.0187,
+                "hi": 0.0109,
+                "p_one_sided": 0.6878,
+                "control_val_best": "block08"
+              }
+            },
+            "places365": {
+              "output": {
+                "delta": 0.0154,
+                "lo": -0.0021,
+                "hi": 0.0318,
+                "p_one_sided": 0.041
+              },
+              "crossfit": {
+                "delta": 0.0005,
+                "lo": -0.0113,
+                "hi": 0.0127,
+                "p_one_sided": 0.4779,
+                "control_layers": [
+                  "block06",
+                  "block08"
+                ]
+              },
+              "conservative": {
+                "delta": -0.0049,
+                "lo": -0.0189,
+                "hi": 0.0091,
+                "p_one_sided": 0.7641,
+                "control_val_best": "block08"
+              }
+            }
+          }
+        }
+      },
+      "verdicts": {
+        "linear": {
+          "output": {
+            "controls": {
+              "coco": {
+                "verdict": "STREAM-SPECIFIC",
+                "holm": {
+                  "scene": true,
+                  "presence_cell:traffic light": true
+                },
+                "max_upper": 0.048
+              },
+              "places365": {
+                "verdict": "STREAM-SPECIFIC",
+                "holm": {
+                  "scene": false,
+                  "presence_cell:traffic light": true
+                },
+                "max_upper": 0.044
+              }
+            },
+            "claim": "STREAM-SPECIFIC"
+          },
+          "crossfit": {
+            "controls": {
+              "coco": {
+                "verdict": "STREAM-SPECIFIC",
+                "holm": {
+                  "scene": false,
+                  "presence_cell:traffic light": true
+                },
+                "max_upper": 0.0485
+              },
+              "places365": {
+                "verdict": "STREAM-SPECIFIC",
+                "holm": {
+                  "scene": false,
+                  "presence_cell:traffic light": true
+                },
+                "max_upper": 0.0425
+              }
+            },
+            "claim": "STREAM-SPECIFIC"
+          },
+          "conservative": {
+            "controls": {
+              "coco": {
+                "verdict": "STREAM-SPECIFIC",
+                "holm": {
+                  "scene": false,
+                  "presence_cell:traffic light": true
+                },
+                "max_upper": 0.0359
+              },
+              "places365": {
+                "verdict": "MIXED",
+                "holm": {
+                  "scene": false,
+                  "presence_cell:traffic light": false
+                },
+                "max_upper": 0.0337
+              }
+            },
+            "claim": "MIXED"
+          }
+        },
+        "knn": {
+          "output": {
+            "controls": {
+              "coco": {
+                "verdict": "MIXED",
+                "holm": {
+                  "scene": false,
+                  "presence_cell:traffic light": false
+                },
+                "max_upper": 0.0326
+              },
+              "places365": {
+                "verdict": "MIXED",
+                "holm": {
+                  "scene": false,
+                  "presence_cell:traffic light": false
+                },
+                "max_upper": 0.0318
+              }
+            },
+            "claim": "MIXED"
+          },
+          "crossfit": {
+            "controls": {
+              "coco": {
+                "verdict": "MIXED",
+                "holm": {
+                  "scene": false,
+                  "presence_cell:traffic light": false
+                },
+                "max_upper": 0.0138
+              },
+              "places365": {
+                "verdict": "MIXED",
+                "holm": {
+                  "scene": false,
+                  "presence_cell:traffic light": false
+                },
+                "max_upper": 0.0127
+              }
+            },
+            "claim": "MIXED"
+          },
+          "conservative": {
+            "controls": {
+              "coco": {
+                "verdict": "MIXED",
+                "holm": {
+                  "scene": false,
+                  "presence_cell:traffic light": false
+                },
+                "max_upper": 0.0109
+              },
+              "places365": {
+                "verdict": "MIXED",
+                "holm": {
+                  "scene": false,
+                  "presence_cell:traffic light": false
+                },
+                "max_upper": 0.0109
+              }
+            },
+            "claim": "MIXED"
+          }
+        }
+      }
+    },
+    "mae_je_np": {
+      "tasks": {
+        "linear": {
+          "scene": {
+            "iid_crossfit_layers": [
+              "output",
+              "block12"
+            ],
+            "coco": {
+              "output": {
+                "delta": 0.0439,
+                "lo": 0.0266,
+                "hi": 0.0596,
+                "p_one_sided": 0.0002
+              },
+              "crossfit": {
+                "delta": 0.0459,
+                "lo": 0.0319,
+                "hi": 0.0595,
+                "p_one_sided": 0.0002,
+                "control_layers": [
+                  "block08",
+                  "block09"
+                ]
+              },
+              "conservative": {
+                "delta": 0.0371,
+                "lo": 0.0219,
+                "hi": 0.052,
+                "p_one_sided": 0.0002,
+                "control_val_best": "block08"
+              }
+            },
+            "places365": {
+              "output": {
+                "delta": 0.0208,
+                "lo": 0.0076,
+                "hi": 0.0346,
+                "p_one_sided": 0.0015
+              },
+              "crossfit": {
+                "delta": 0.019,
+                "lo": 0.0054,
+                "hi": 0.0333,
+                "p_one_sided": 0.0047,
+                "control_layers": [
+                  "block12",
+                  "block12"
+                ]
+              },
+              "conservative": {
+                "delta": 0.019,
+                "lo": 0.0054,
+                "hi": 0.0333,
+                "p_one_sided": 0.0047,
+                "control_val_best": "block12"
+              }
+            }
+          },
+          "traffic_light": {
+            "iid_crossfit_layers": [
+              "block10",
+              "block10"
+            ],
+            "coco": {
+              "output": {
+                "delta": 0.018,
+                "lo": -0.0006,
+                "hi": 0.0373,
+                "p_one_sided": 0.031
+              },
+              "crossfit": {
+                "delta": 0.037,
+                "lo": 0.0215,
+                "hi": 0.0525,
+                "p_one_sided": 0.0002,
+                "control_layers": [
+                  "output",
+                  "block06"
+                ]
+              },
+              "conservative": {
+                "delta": 0.0229,
+                "lo": 0.0022,
+                "hi": 0.0435,
+                "p_one_sided": 0.018,
+                "control_val_best": "block09"
+              }
+            },
+            "places365": {
+              "output": {
+                "delta": 0.0089,
+                "lo": -0.0075,
+                "hi": 0.026,
+                "p_one_sided": 0.1425
+              },
+              "crossfit": {
+                "delta": 0.0163,
+                "lo": 0.0005,
+                "hi": 0.0326,
+                "p_one_sided": 0.0202,
+                "control_layers": [
+                  "output",
+                  "block09"
+                ]
+              },
+              "conservative": {
+                "delta": 0.0135,
+                "lo": -0.002,
+                "hi": 0.0295,
+                "p_one_sided": 0.0415,
+                "control_val_best": "block09"
+              }
+            }
+          }
+        },
+        "knn": {
+          "scene": {
+            "iid_crossfit_layers": [
+              "block08",
+              "block08"
+            ],
+            "coco": {
+              "output": {
+                "delta": -0.0259,
+                "lo": -0.0441,
+                "hi": -0.0061,
+                "p_one_sided": 0.9933
+              },
+              "crossfit": {
+                "delta": -0.0061,
+                "lo": -0.0231,
+                "hi": 0.0091,
+                "p_one_sided": 0.7666,
+                "control_layers": [
+                  "block09",
+                  "block09"
+                ]
+              },
+              "conservative": {
+                "delta": -0.0061,
+                "lo": -0.0231,
+                "hi": 0.0091,
+                "p_one_sided": 0.7666,
+                "control_val_best": "block09"
+              }
+            },
+            "places365": {
+              "output": {
+                "delta": -0.0418,
+                "lo": -0.0648,
+                "hi": -0.0154,
+                "p_one_sided": 0.9995
+              },
+              "crossfit": {
+                "delta": -0.0053,
+                "lo": -0.0211,
+                "hi": 0.0098,
+                "p_one_sided": 0.7498,
+                "control_layers": [
+                  "block10",
+                  "block10"
+                ]
+              },
+              "conservative": {
+                "delta": -0.0053,
+                "lo": -0.0211,
+                "hi": 0.0098,
+                "p_one_sided": 0.7498,
+                "control_val_best": "block10"
+              }
+            }
+          },
+          "traffic_light": {
+            "iid_crossfit_layers": [
+              "block07",
+              "block09"
+            ],
+            "coco": {
+              "output": {
+                "delta": -0.0046,
+                "lo": -0.0231,
+                "hi": 0.013,
+                "p_one_sided": 0.7123
+              },
+              "crossfit": {
+                "delta": -0.0032,
+                "lo": -0.0191,
+                "hi": 0.0126,
+                "p_one_sided": 0.6548,
+                "control_layers": [
+                  "block09",
+                  "block11"
+                ]
+              },
+              "conservative": {
+                "delta": -0.0086,
+                "lo": -0.0269,
+                "hi": 0.009,
+                "p_one_sided": 0.8248,
+                "control_val_best": "block11"
+              }
+            },
+            "places365": {
+              "output": {
+                "delta": -0.0003,
+                "lo": -0.0188,
+                "hi": 0.018,
+                "p_one_sided": 0.5009
+              },
+              "crossfit": {
+                "delta": 0.001,
+                "lo": -0.0131,
+                "hi": 0.0151,
+                "p_one_sided": 0.4276,
+                "control_layers": [
+                  "block09",
+                  "block10"
+                ]
+              },
+              "conservative": {
+                "delta": -0.0016,
+                "lo": -0.0161,
+                "hi": 0.0131,
+                "p_one_sided": 0.5884,
+                "control_val_best": "block09"
+              }
+            }
+          }
+        }
+      },
+      "verdicts": {
+        "linear": {
+          "output": {
+            "controls": {
+              "coco": {
+                "verdict": "STREAM-SPECIFIC",
+                "holm": {
+                  "scene": true,
+                  "presence_cell:traffic light": true
+                },
+                "max_upper": 0.0596
+              },
+              "places365": {
+                "verdict": "STREAM-SPECIFIC",
+                "holm": {
+                  "scene": true,
+                  "presence_cell:traffic light": false
+                },
+                "max_upper": 0.0346
+              }
+            },
+            "claim": "STREAM-SPECIFIC"
+          },
+          "crossfit": {
+            "controls": {
+              "coco": {
+                "verdict": "STREAM-SPECIFIC",
+                "holm": {
+                  "scene": true,
+                  "presence_cell:traffic light": true
+                },
+                "max_upper": 0.0595
+              },
+              "places365": {
+                "verdict": "STREAM-SPECIFIC",
+                "holm": {
+                  "scene": true,
+                  "presence_cell:traffic light": true
+                },
+                "max_upper": 0.0333
+              }
+            },
+            "claim": "STREAM-SPECIFIC"
+          },
+          "conservative": {
+            "controls": {
+              "coco": {
+                "verdict": "STREAM-SPECIFIC",
+                "holm": {
+                  "scene": true,
+                  "presence_cell:traffic light": true
+                },
+                "max_upper": 0.052
+              },
+              "places365": {
+                "verdict": "STREAM-SPECIFIC",
+                "holm": {
+                  "scene": true,
+                  "presence_cell:traffic light": true
+                },
+                "max_upper": 0.0333
+              }
+            },
+            "claim": "STREAM-SPECIFIC"
+          }
+        },
+        "knn": {
+          "output": {
+            "controls": {
+              "coco": {
+                "verdict": "MIXED",
+                "holm": {
+                  "scene": false,
+                  "presence_cell:traffic light": false
+                },
+                "max_upper": 0.013
+              },
+              "places365": {
+                "verdict": "MIXED",
+                "holm": {
+                  "scene": false,
+                  "presence_cell:traffic light": false
+                },
+                "max_upper": 0.018
+              }
+            },
+            "claim": "MIXED"
+          },
+          "crossfit": {
+            "controls": {
+              "coco": {
+                "verdict": "MIXED",
+                "holm": {
+                  "scene": false,
+                  "presence_cell:traffic light": false
+                },
+                "max_upper": 0.0126
+              },
+              "places365": {
+                "verdict": "MIXED",
+                "holm": {
+                  "scene": false,
+                  "presence_cell:traffic light": false
+                },
+                "max_upper": 0.0151
+              }
+            },
+            "claim": "MIXED"
+          },
+          "conservative": {
+            "controls": {
+              "coco": {
+                "verdict": "GENERIC",
+                "holm": {
+                  "scene": false,
+                  "presence_cell:traffic light": false
+                },
+                "max_upper": 0.0091
+              },
+              "places365": {
+                "verdict": "MIXED",
+                "holm": {
+                  "scene": false,
+                  "presence_cell:traffic light": false
+                },
+                "max_upper": 0.0131
+              }
+            },
+            "claim": "GENERIC"
+          }
+        }
+      }
+    },
+    "dino_simsiam_p9e-5": {
+      "tasks": {
+        "linear": {
+          "scene": {
+            "iid_crossfit_layers": [
+              "output",
+              "block12"
+            ],
+            "coco": {
+              "output": {
+                "delta": 0.0407,
+                "lo": 0.0226,
+                "hi": 0.0585,
+                "p_one_sided": 0.0002
+              },
+              "crossfit": {
+                "delta": 0.0328,
+                "lo": 0.0167,
+                "hi": 0.0496,
+                "p_one_sided": 0.0005,
+                "control_layers": [
+                  "block08",
+                  "block09"
+                ]
+              },
+              "conservative": {
+                "delta": 0.0254,
+                "lo": 0.0093,
+                "hi": 0.0418,
+                "p_one_sided": 0.0015,
+                "control_val_best": "block10"
+              }
+            },
+            "places365": {
+              "output": {
+                "delta": 0.0248,
+                "lo": 0.0105,
+                "hi": 0.0393,
+                "p_one_sided": 0.0015
+              },
+              "crossfit": {
+                "delta": 0.0332,
+                "lo": 0.0176,
+                "hi": 0.0484,
+                "p_one_sided": 0.0002,
+                "control_layers": [
+                  "block08",
+                  "block12"
+                ]
+              },
+              "conservative": {
+                "delta": 0.0228,
+                "lo": 0.0075,
+                "hi": 0.0382,
+                "p_one_sided": 0.0035,
+                "control_val_best": "block12"
+              }
+            }
+          },
+          "traffic_light": {
+            "iid_crossfit_layers": [
+              "output",
+              "output"
+            ],
+            "coco": {
+              "output": {
+                "delta": 0.0267,
+                "lo": 0.0111,
+                "hi": 0.0414,
+                "p_one_sided": 0.0005
+              },
+              "crossfit": {
+                "delta": 0.0266,
+                "lo": 0.0108,
+                "hi": 0.0424,
+                "p_one_sided": 0.0007,
+                "control_layers": [
+                  "block10",
+                  "block11"
+                ]
+              },
+              "conservative": {
+                "delta": 0.0221,
+                "lo": 0.0064,
+                "hi": 0.0374,
+                "p_one_sided": 0.0027,
+                "control_val_best": "block11"
+              }
+            },
+            "places365": {
+              "output": {
+                "delta": 0.0252,
+                "lo": 0.011,
+                "hi": 0.0393,
+                "p_one_sided": 0.0005
+              },
+              "crossfit": {
+                "delta": 0.0222,
+                "lo": 0.0074,
+                "hi": 0.0369,
+                "p_one_sided": 0.002,
+                "control_layers": [
+                  "block11",
+                  "block08"
+                ]
+              },
+              "conservative": {
+                "delta": 0.0174,
+                "lo": 0.002,
+                "hi": 0.0327,
+                "p_one_sided": 0.0127,
+                "control_val_best": "block08"
+              }
+            }
+          }
+        },
+        "knn": {
+          "scene": {
+            "iid_crossfit_layers": [
+              "block09",
+              "block05"
+            ],
+            "coco": {
+              "output": {
+                "delta": 0.0023,
+                "lo": -0.0155,
+                "hi": 0.0207,
+                "p_one_sided": 0.4016
+              },
+              "crossfit": {
+                "delta": -0.0075,
+                "lo": -0.0202,
+                "hi": 0.0055,
+                "p_one_sided": 0.872,
+                "control_layers": [
+                  "block09",
+                  "block06"
+                ]
+              },
+              "conservative": {
+                "delta": -0.015,
+                "lo": -0.0283,
+                "hi": -0.0011,
+                "p_one_sided": 0.982,
+                "control_val_best": "block06"
+              }
+            },
+            "places365": {
+              "output": {
+                "delta": -0.0067,
+                "lo": -0.0247,
+                "hi": 0.0113,
+                "p_one_sided": 0.7696
+              },
+              "crossfit": {
+                "delta": -0.01,
+                "lo": -0.0219,
+                "hi": 0.0024,
+                "p_one_sided": 0.9458,
+                "control_layers": [
+                  "block06",
+                  "block07"
+                ]
+              },
+              "conservative": {
+                "delta": -0.0138,
+                "lo": -0.0258,
+                "hi": -0.0019,
+                "p_one_sided": 0.9888,
+                "control_val_best": "block06"
+              }
+            }
+          },
+          "traffic_light": {
+            "iid_crossfit_layers": [
+              "block09",
+              "block07"
+            ],
+            "coco": {
+              "output": {
+                "delta": 0.0126,
+                "lo": -0.012,
+                "hi": 0.0366,
+                "p_one_sided": 0.1497
+              },
+              "crossfit": {
+                "delta": -0.0088,
+                "lo": -0.0221,
+                "hi": 0.0049,
+                "p_one_sided": 0.9018,
+                "control_layers": [
+                  "block07",
+                  "block07"
+                ]
+              },
+              "conservative": {
+                "delta": -0.0088,
+                "lo": -0.0221,
+                "hi": 0.0049,
+                "p_one_sided": 0.9018,
+                "control_val_best": "block07"
+              }
+            },
+            "places365": {
+              "output": {
+                "delta": 0.0028,
+                "lo": -0.0207,
+                "hi": 0.0252,
+                "p_one_sided": 0.4061
+              },
+              "crossfit": {
+                "delta": 0.0069,
+                "lo": -0.0067,
+                "hi": 0.0207,
+                "p_one_sided": 0.1592,
+                "control_layers": [
+                  "block06",
+                  "block07"
+                ]
+              },
+              "conservative": {
+                "delta": 0.001,
+                "lo": -0.0123,
+                "hi": 0.0145,
+                "p_one_sided": 0.4364,
+                "control_val_best": "block06"
+              }
+            }
+          }
+        }
+      },
+      "verdicts": {
+        "linear": {
+          "output": {
+            "controls": {
+              "coco": {
+                "verdict": "STREAM-SPECIFIC",
+                "holm": {
+                  "scene": true,
+                  "presence_cell:traffic light": true
+                },
+                "max_upper": 0.0585
+              },
+              "places365": {
+                "verdict": "STREAM-SPECIFIC",
+                "holm": {
+                  "scene": true,
+                  "presence_cell:traffic light": true
+                },
+                "max_upper": 0.0393
+              }
+            },
+            "claim": "STREAM-SPECIFIC"
+          },
+          "crossfit": {
+            "controls": {
+              "coco": {
+                "verdict": "STREAM-SPECIFIC",
+                "holm": {
+                  "scene": true,
+                  "presence_cell:traffic light": true
+                },
+                "max_upper": 0.0496
+              },
+              "places365": {
+                "verdict": "STREAM-SPECIFIC",
+                "holm": {
+                  "scene": true,
+                  "presence_cell:traffic light": true
+                },
+                "max_upper": 0.0484
+              }
+            },
+            "claim": "STREAM-SPECIFIC"
+          },
+          "conservative": {
+            "controls": {
+              "coco": {
+                "verdict": "STREAM-SPECIFIC",
+                "holm": {
+                  "scene": true,
+                  "presence_cell:traffic light": true
+                },
+                "max_upper": 0.0418
+              },
+              "places365": {
+                "verdict": "STREAM-SPECIFIC",
+                "holm": {
+                  "scene": true,
+                  "presence_cell:traffic light": true
+                },
+                "max_upper": 0.0382
+              }
+            },
+            "claim": "STREAM-SPECIFIC"
+          }
+        },
+        "knn": {
+          "output": {
+            "controls": {
+              "coco": {
+                "verdict": "MIXED",
+                "holm": {
+                  "scene": false,
+                  "presence_cell:traffic light": false
+                },
+                "max_upper": 0.0366
+              },
+              "places365": {
+                "verdict": "MIXED",
+                "holm": {
+                  "scene": false,
+                  "presence_cell:traffic light": false
+                },
+                "max_upper": 0.0252
+              }
+            },
+            "claim": "MIXED"
+          },
+          "crossfit": {
+            "controls": {
+              "coco": {
+                "verdict": "GENERIC",
+                "holm": {
+                  "scene": false,
+                  "presence_cell:traffic light": false
+                },
+                "max_upper": 0.0055
+              },
+              "places365": {
+                "verdict": "MIXED",
+                "holm": {
+                  "scene": false,
+                  "presence_cell:traffic light": false
+                },
+                "max_upper": 0.0207
+              }
+            },
+            "claim": "GENERIC"
+          },
+          "conservative": {
+            "controls": {
+              "coco": {
+                "verdict": "GENERIC",
+                "holm": {
+                  "scene": false,
+                  "presence_cell:traffic light": false
+                },
+                "max_upper": 0.0049
+              },
+              "places365": {
+                "verdict": "MIXED",
+                "holm": {
+                  "scene": false,
+                  "presence_cell:traffic light": false
+                },
+                "max_upper": 0.0145
+              }
+            },
+            "claim": "GENERIC"
+          }
+        }
+      }
+    }
+  }
+}
