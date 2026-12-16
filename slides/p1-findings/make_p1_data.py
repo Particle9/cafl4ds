@@ -384,7 +384,7 @@ def gates() -> None:
             "P1.2.5",
             {
                 "mae_je": "JE (MAE-init), protected recipe",
-                "dino_simsiam": "SimSiam (DINO-init)",
+                "dino_simsiam": "SimSiam (DINO-init), lr 3e-5",
                 "dino_dino": "DINO (DINO-init)",
             },
         ),
@@ -432,16 +432,17 @@ def protections() -> None:
 def curve() -> None:
     """P1.2.5 Part B: scene gain over the frozen start at each checkpoint, linear and kNN (5 seeds).
 
-    Source: P1.2.5/adaptation_report.json.
+    Sources: P1.2.5/adaptation_report.json (Part A's drives) and P1.2.5/partG.json (the claim arm, lr 9e-5).
     """
-    rep = load("P1.2.5/adaptation_report.json")
+    rep, rep_g = load("P1.2.5/adaptation_report.json"), load("P1.2.5/partG.json")
     rows = []
-    for arm, label in (
-        ("mae_je", "JE (MAE-init)"),
-        ("dino_simsiam", "SimSiam (DINO-init)"),
-        ("dino_dino", "DINO (DINO-init)"),
+    for src, arm, label in (
+        (rep, "mae_je", "JE (MAE-init)"),
+        (rep, "dino_simsiam", "SimSiam (DINO-init), 3e-5"),
+        (rep_g, "dino_simsiam_p9e-5", "SimSiam (DINO-init), 9e-5"),
+        (rep, "dino_dino", "DINO (DINO-init)"),
     ):
-        for point, c in rep["arms"][arm]["curve"]["scene"]["points"].items():
+        for point, c in src["arms"][arm]["curve"]["scene"]["points"].items():
             for rung in ("linear", "knn"):
                 d = c[rung]
                 rows.append(
@@ -461,9 +462,13 @@ SIZE_BINS = {"0:0.005102": "under 1 patch", "0.005102:0.02": "1–4 patches", "0
 
 
 def sizes() -> None:
-    """P1.2.5 Part F1: end-of-drive gain by object size, averaged over the read categories; partF_*_sizes.json."""
+    """P1.2.5 Part F1: end-of-drive gain by object size, averaged over the read categories.
+
+    Sources: partF_*_sizes.json, and partG_sizes.json for the claim arm (lr 9e-5).
+    """
     drives = (
-        ("partF_p125_sizes.json", "dino_simsiam", "SimSiam (DINO-init)"),
+        ("partG_sizes.json", "dino_simsiam_p9e-5", "SimSiam (DINO-init), 9e-5"),
+        ("partF_p125_sizes.json", "dino_simsiam", "SimSiam (DINO-init), 3e-5"),
         ("partF_p125_sizes.json", "mae_je", "JE (MAE-init)"),
         ("partF_p121_sizes.json", "je", "JE (MAE-init), unprotected (P1.2.1)"),
         ("partF_p121_sizes.json", "mae", "MAE"),
@@ -495,7 +500,7 @@ def regime_curve() -> None:
     """P1.2.5 Part F2: scene gain by time-of-day slice at each checkpoint; partF_p125_gate.json."""
     r = load("P1.2.5/partF_p125_gate.json")
     rows = []
-    for arm, label in (("dino_simsiam", "SimSiam (DINO-init)"), ("mae_je", "JE (MAE-init)")):
+    for arm, label in (("dino_simsiam", "SimSiam (DINO-init), 3e-5"), ("mae_je", "JE (MAE-init)")):
         for rung in ("linear", "knn"):
             for sl, name in (("tod:daytime", "daytime"), ("tod:night", "night")):
                 for point, d in r["arms"][arm]["scene"][rung]["curve"][sl].items():
@@ -514,8 +519,11 @@ def regime_curve() -> None:
 
 
 def breadth() -> None:
-    """P1.2.5 Part C: linear and kNN gain on the panel (5 seeds); P1.2.5/adaptation_report.json."""
-    rep = load("P1.2.5/adaptation_report.json")
+    """P1.2.5 Part C: linear and kNN gain on the panel (5 seeds).
+
+    Sources: P1.2.5/adaptation_report.json (Part A's drives) and P1.2.5/partG.json (the claim arm, lr 9e-5).
+    """
+    rep, rep_g = load("P1.2.5/adaptation_report.json"), load("P1.2.5/partG.json")
     labels = {
         "weather": "weather",
         "large_cell:car,bus,truck:0.02": "large vehicle",
@@ -523,8 +531,12 @@ def breadth() -> None:
         "presence_cell:pedestrian": "pedestrian",
     }
     rows = []
-    for arm, label in (("mae_je", "JE (MAE-init)"), ("dino_simsiam", "SimSiam (DINO-init)")):
-        tasks = rep["arms"][arm]["breadth"]["tasks"]
+    for src, arm, label in (
+        (rep, "mae_je", "JE (MAE-init)"),
+        (rep, "dino_simsiam", "SimSiam (DINO-init), 3e-5"),
+        (rep_g, "dino_simsiam_p9e-5", "SimSiam (DINO-init), 9e-5"),
+    ):
+        tasks = src["arms"][arm]["breadth"]["tasks"]
         for key, name in labels.items():
             for rung in ("linear", "knn"):
                 c = tasks[key][rung]
