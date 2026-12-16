@@ -6,10 +6,10 @@ The deck itself never runs Python: its ECharts charts read `window.DeckData` fro
 numbers change, and whenever the phase index or an audit changes: the status slide parses both.
 
 Each table cites its source. Everything is read from tracked files: the phase index and audits, the promoted run
-artifacts under docs/experiments/phase1/artifacts/ (including the P1.2 audit's re-reads: the layer-chosen floors, the
-student floor and the 40-label-draw fine-tunes), and, where a substudy doc's table is the record (P1.1.1, P1.2.1,
-P1.2.2, P1.2.4 linear gates), numbers transcribed from that doc. P1.2.4's protected-recipe fine-tunes at 40 label
-draws come from P1.2.4/layers.json.
+artifacts under docs/experiments/phase1/artifacts/ (including the P1.2 audit's re-reads: the layer-chosen floors and
+the attribution per layer, both with layers chosen by cross-fit on val, the student floor and the 40-label-draw
+fine-tunes), and, where a substudy doc's table is the record (P1.1.1, P1.2.1, P1.2.2, P1.2.4 linear gates), numbers
+transcribed from that doc. P1.2.4's protected-recipe fine-tunes at 40 label draws come from P1.2.4/layers.json.
 """
 
 from __future__ import annotations
@@ -535,16 +535,35 @@ def breadth() -> None:
 
 
 def attribution() -> None:
-    """P1.2.5 Part D: BDD IID gain minus each generic-image control's (linear); P1.2.5/adaptation_report.json."""
-    rep = load("P1.2.5/adaptation_report.json")
+    """P1.2.5 Parts D and G: BDD IID gain minus each generic-image control's (linear), the four arms with controls.
+
+    Read two ways: both sides at the output (the pre-registered read) and the conservative bound (the BDD IID side by
+    cross-fit, the control at its in-sample val-best layer). Source: P1.2.5/attribution_layers.json, whose output reads
+    repeat adaptation_report.json and partG.json exactly.
+    """
+    arms = load("P1.2.5/attribution_layers.json")["arms"]
     rows = []
-    for arm, label in (("mae_je", "JE (MAE-init)"), ("dino_simsiam", "SimSiam (DINO-init)")):
+    for arm, label in (
+        ("dino_simsiam_p9e-5", "SimSiam (DINO-init), 9e-5"),
+        ("dino_simsiam", "SimSiam (DINO-init), 3e-5"),
+        ("mae_je", "JE (MAE-init), protected"),
+        ("mae_je_np", "JE (MAE-init), unprotected"),
+    ):
         for ctrl, cname in (("coco", "COCO"), ("places365", "Places365")):
-            for task, key in GATE_TASKS:
-                c = rep["arms"][arm]["attribution"]["controls"][ctrl]["tasks"][key]
-                rows.append(
-                    {"arm": label, "control": cname, "task": task, "delta": c["delta"], "lo": c["lo"], "hi": c["hi"]}
-                )
+            for task, key in (("scene", "scene"), ("traffic light", "traffic_light")):
+                for read, rname in (("output", "both at the output"), ("conservative", "control at its best layer")):
+                    c = arms[arm]["tasks"]["linear"][key][ctrl][read]
+                    rows.append(
+                        {
+                            "arm": label,
+                            "control": cname,
+                            "task": task,
+                            "read": rname,
+                            "delta": c["delta"],
+                            "lo": c["lo"],
+                            "hi": c["hi"],
+                        }
+                    )
     write("attribution", rows)
 
 
@@ -572,36 +591,50 @@ def student_floor() -> None:
     write("student_floor", rows)
 
 
+FLOOR_NAMES = {"b5": "B5 (MAE)", "dino": "DINO", "student": "DINO's student", "sup": "Supervised ViT-B"}
+
 LAYER_ARMS = (
     ("dino_init_simsiam_9e-5_claim", "SimSiam (DINO-init), lr 9e-5"),
     ("dino_init_simsiam_3e-5", "SimSiam (DINO-init), lr 3e-5"),
-    ("mae_init_je_p121", "JE (MAE-init), unprotected"),
+    ("mae_init_je_p121", "JE (MAE-init), unprotected (P1.2.1)"),
     ("mae_init_je_protected_p125", "JE (MAE-init), protected (P1.2.5 repeat)"),
 )
 
 
 def layer_gain() -> None:
-    """P1.2.5 (P1.2 audit, B1): linear gain of each gain-carrying arm against its frozen start, read three ways.
+    """P1.2.5 (P1.2 audit, B1): linear gain of each gain-carrying arm against frozen floors, read four ways.
 
-    The arm is read at its output; its frozen start at the output, at the layer chosen on the selection set, and at its
-    val-best layer (a conservative bound).
+    Against its own frozen start: both sides at the output (as gated); both sides' layers chosen out of sample by
+    cross-fit on val (the main read); the arm by cross-fit against the start at its in-sample val-best layer (the
+    conservative bound). And against the best of the four frozen floors, both sides by cross-fit.
 
-    Source: P1.2.5/layer_floors.json `arms`.
+    Source: P1.2.5/layer_floors_val.json `arms` (each arm's own start is its `floor` entry, or `b5` for P1.2.1's drive).
     """
-    arms = load("P1.2.5/layer_floors.json")["arms"]
-    floors = (
-        ("output_vs_start_output", "floor at its output (as gated)"),
-        ("output_vs_start_selection_layer", "floor at its layer chosen on the selection set"),
-        ("output_vs_start_val_best_layer", "floor at its best layer on val (conservative)"),
+    arms = load("P1.2.5/layer_floors_val.json")["arms"]
+    reads = (
+        ("start", "output", "own frozen start, both at the output (as gated)"),
+        ("start", "crossfit", "own frozen start, both sides' layers by cross-fit"),
+        ("start", "arm_crossfit_vs_floor_val_best", "own frozen start at its in-sample best layer (conservative)"),
+        ("best_floor", "crossfit", "best frozen floor of all four, both sides by cross-fit"),
     )
     rows = []
     for key, label in LAYER_ARMS:
         for task, tkey in (("scene", "scene|linear"), ("traffic light", "traffic_light|linear")):
             e = arms[key][tkey]
-            for fkey, fname in floors:
-                c = e[fkey]
+            start = e["floor"] if "floor" in e else e["b5"]
+            for against, rkey, fname in reads:
+                c = (start if against == "start" else e["best_floor"])[rkey]
+                which = FLOOR_NAMES[c["floor"].split("@")[0]] if "floor" in c else None
                 rows.append(
-                    {"arm": label, "task": task, "floor": fname, "delta": c["delta"], "lo": c["lo"], "hi": c["hi"]}
+                    {
+                        "arm": label,
+                        "task": task,
+                        "floor": fname,
+                        "which": which,
+                        "delta": c["delta"],
+                        "lo": c["lo"],
+                        "hi": c["hi"],
+                    }
                 )
     write("layer_gain", rows)
 
@@ -611,11 +644,12 @@ def draws() -> None:
 
     Both are scored draw-aware: 95% intervals that count which labelled frames were picked.
 
-    Source: P1.2.2/draws.json (`draw_aware`), P1.2.1/draws.json and P1.2.5/draws_9e-5.json (`ci95`), and P1.2.4's
-    protected recipe against B5 from P1.2.4/layers.json (`draws40`, `lo`/`hi`).
+    Source: P1.2.2/draws.json (`draw_aware`), P1.2.1/draws.json, P1.2.5/draws_9e-5.json and P1.2.5/draws_mae_je.json
+    (`ci95`; the protected repeat at the end of its drive), and P1.2.4's protected recipe against B5 from
+    P1.2.4/layers.json (`draws40`, `lo`/`hi`).
     """
     tl = "presence_cell:traffic light"
-    picks = (
+    picks: tuple[tuple[str, str | tuple[str, ...] | None, str, str], ...] = (
         ("P1.2.2/draws.json", None, "scene|ft100", "MAE, repaired (P1.2.2) · scene · 100-shot"),
         ("P1.2.2/draws.json", None, f"{tl}|ft10", "MAE, repaired (P1.2.2) · traffic light · 10-shot"),
         ("P1.2.1/draws.json", "mae_minus_b5", "scene|ft100", "MAE (P1.2.1) · scene · 100-shot"),
@@ -627,6 +661,18 @@ def draws() -> None:
         ("P1.2.4/layers.json", "draws40", "scene|ft100", "JE, protected (P1.2.4) · scene · 100-shot"),
         ("P1.2.4/layers.json", "draws40", "traffic_light|ft10", "JE, protected (P1.2.4) · traffic light · 10-shot"),
         ("P1.2.4/layers.json", "draws40", "traffic_light|ft100", "JE, protected (P1.2.4) · traffic light · 100-shot"),
+        (
+            "P1.2.5/draws_mae_je.json",
+            ("walk_minus_floor", "end"),
+            "scene|ft10",
+            "JE, protected (P1.2.5 repeat) · scene · 10-shot",
+        ),
+        (
+            "P1.2.5/draws_mae_je.json",
+            ("walk_minus_floor", "end"),
+            "scene|ft100",
+            "JE, protected (P1.2.5 repeat) · scene · 100-shot",
+        ),
         ("P1.2.5/draws_9e-5.json", "walk_minus_floor", "scene|ft10", "SimSiam (DINO-init), 9e-5 · scene · 10-shot"),
         ("P1.2.5/draws_9e-5.json", "walk_minus_floor", "scene|ft100", "SimSiam (DINO-init), 9e-5 · scene · 100-shot"),
         (
@@ -639,7 +685,10 @@ def draws() -> None:
     rows = []
     for rel, contrast, key, label in picks:
         src = load(rel)
-        by_n = (src[contrast] if contrast else src)[key]
+        path = (contrast,) if isinstance(contrast, str) else (contrast or ())
+        for step in path:
+            src = src[step]
+        by_n = src[key]
         for n in ("3", "40"):
             c = by_n[n]
             if "draw_aware" in c:
@@ -655,29 +704,32 @@ def draws() -> None:
 def floors() -> None:
     """P1.2.5: pooled val reads (scene, linear and kNN) of the frozen floors and the adapted walk ends (5-seed mean).
 
-    Frozen floors at their output and at the layer chosen on the selection set (P1.2 audit, B1 and E1); the adapted
-    arms at their output, as the gates read them. Source: P1.2.5/layer_floors.json `floors` and
-    P1.2.5/ladder/<arm>/summary.json.
+    Frozen floors at their output and at their best layer, chosen out of sample by cross-fit on val (P1.2 audit, B1 and
+    E1; cross-fit picks one layer per half of val, so a best-layer read names both); the adapted arms at their output,
+    as the gates read them. Source: P1.2.5/layer_floors_val.json `floors` and P1.2.5/ladder/<arm>/summary.json.
     """
-    fl = load("P1.2.5/layer_floors.json")["floors"]
+    fl = load("P1.2.5/layer_floors_val.json")["floors"]
+
+    def layers(names: list[str]) -> str:
+        """Cross-fit's two per-half layers, e.g. 'blocks 9 / 10', or one name where both halves agree."""
+        short = [n if n == "output" else str(int(n.removeprefix("block"))) for n in names]
+        if len(set(short)) == 1:
+            return "output" if short[0] == "output" else f"block {short[0]}"
+        return " / ".join(short) if "output" in short else "blocks " + " / ".join(short)
+
     rows = []
-    for label, key in (
-        ("B5 (MAE)", "b5"),
-        ("DINO", "dino"),
-        ("DINO's student", "student"),
-        ("Supervised ViT-B", "sup"),
-    ):
-        lin, knn = fl["scene|linear"][key], fl["scene|knn"][key]
+    for key, label in FLOOR_NAMES.items():
+        lin, knn = fl["scene|linear"]["floors"][key], fl["scene|knn"]["floors"][key]
         rows.append(
             {
                 "encoder": label,
                 "kind": "frozen",
-                "scene_linear": lin["val_by_layer"]["output"],
-                "scene_knn": knn["val_by_layer"]["output"],
-                "scene_linear_best": lin["val_at_chosen"],
-                "scene_knn_best": knn["val_at_chosen"],
-                "layer_linear": lin["chosen_layer"],
-                "layer_knn": knn["chosen_layer"],
+                "scene_linear": lin["output"],
+                "scene_knn": knn["output"],
+                "scene_linear_best": lin["crossfit"],
+                "scene_knn_best": knn["crossfit"],
+                "layer_linear": layers(lin["crossfit_layers"]),
+                "layer_knn": layers(knn["crossfit_layers"]),
             }
         )
     for arm, label in (

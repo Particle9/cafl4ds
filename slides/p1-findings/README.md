@@ -53,8 +53,10 @@ only, so it runs on any checkout, and it names the source of every table.
     promoted `bands_1b.json`.
 - P1.1.1 numbers and the P1.2.1, P1.2.2 and P1.2.4 linear gates are transcribed from their docs' tables; P1.1.3 and
     P1.2.5 are read from the promoted artifacts in `docs/experiments/phase1/artifacts/`. So are the P1.2 audit's
-    re-reads: the layer-chosen floors (`P1.2.5/layer_floors.json`), DINO's student floor (`P1.2.5/student_floor.json`)
-    and the 40-label-draw fine-tunes (`P1.2.1/draws.json`, `P1.2.2/draws.json`, `P1.2.5/draws_9e-5.json`).
+    re-reads: the layer-chosen floors and the attribution per layer, both with layers chosen by cross-fit on val
+    (`P1.2.5/layer_floors_val.json`, `P1.2.5/attribution_layers.json`), DINO's student floor
+    (`P1.2.5/student_floor.json`) and the 40-label-draw fine-tunes (`P1.2.1/draws.json`, `P1.2.2/draws.json`,
+    `P1.2.5/draws_9e-5.json`, `P1.2.5/draws_mae_je.json`, and P1.2.4's protected recipe from `P1.2.4/layers.json`).
 
 ## Adding a study
 
