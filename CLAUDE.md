@@ -59,12 +59,12 @@ Tasks are **`poe`** tasks — `uv run poe <task>`; Run `uv run poe --help` to se
 
 ## Claude Code in this repo
 
-Runs behind a token-compression pipeline (RTK shell-hook + Headroom API proxy): bash output may be RTK-filtered.
+May run behind a token-compression pipeline (RTK shell-hook + Headroom API proxy): bash output may be RTK-filtered.
 
 ## Documenting experiments
 
 This is a guide for how to add documentation on new studies or sub-studies. See notes above on `docs/experiments`. See
-\`Explaining your work' below for how to communicate results. There are different levels of granularity at play (here:
+*Explaining your work* below for how to communicate results. There are different levels of granularity at play (here:
 most concise to least concise): A `phase` is composed of `studies`, which are in turn composed of `substudies`. This
 corresponds to the following docs hierarchy:
 
@@ -94,7 +94,7 @@ corresponds to the following docs hierarchy:
             the summary exists). A not-yet-split `P1.x` row stays unlinked here; its design notes, if any
             (`<study ID>/design.md`), are linked from its *What it does* cell. Marked with the type of work done in the
             study or substudy, one of `engineering`, `analysis`, `new substudy`, `wording`, `new runs`, `other`.
-        - **What it does** - a summary of the intent ("what are we testing or hoping to achieve?"), not overly verbose or
+        - **What it does** - a summary of the intent ("what are we testing or hoping to achieve?"), not verbose or
             technical. Keep the style uniform: cell opens with `Motivation:`.
         - **Status / Outcome** - follows `<marker> **<label>** (<finding>)` — marker ∈ ✅ / ✅\* / 🟡 / 🔲, label ∈ `Complete` /
             `Runs complete` / `Designed, awaiting runs`. A very high level summary of the findings.
@@ -105,12 +105,12 @@ corresponds to the following docs hierarchy:
     - **Handover** - a summary of the information that is especially pertinent for future project studies and phases.
 
 Below the phase index, everything about one study lives in that study's folder, `docs/experiments/phase<ID>/<study ID>/`
-(e.g. `phase1/P1.2/`):
+(e.g. `phase1/P1.2/`). Example:
 
 ```
 phase1/P1.2/
   index.md               study summary
-  P1.2.4-summary.md      substudy summary
+  P1.2.4-summary.md      substudy summary ("distillate")
   P1.2.4.md              substudy detail doc
   audit.md               the study's audit (once one is run)
   artifacts/P1.2.4/      the substudy's promoted artifacts
@@ -131,15 +131,15 @@ sub-study group goes in that study's `audit.md`.
     summary of the results / what was achieved in the particular substudy. Avoid too many details (in particular: NO
     results numbers); this is a brief take-away from the study and is the target of the links from the phase index's
     Studies table (and from the study summary). It, in turn, links to the detail doc beside it, `<substudy ID>.md`.
-    Older docs and audits call it the substudy's *distillate*.
+    Older docs and audits call it the substudy's *distillate*. Roughly: ≲ 100 lines.
 
 - `<study ID>/<substudy ID>.md` (e.g. `phase0/P0.6/P0.6.0.md`) - the detail doc: a detailed, *but not overly verbose or
-    repetitive* description of the sub study, including outputs, and key quantitative results. Includes (roughly) a
-    brief section for the motivation, the methodology and findings, any interesting insights, a dedicated `Artifacts`
-    section (the per-sub-study artifact listing: which runs back its numbers, and the slim schema each was promoted to,
-    under `artifacts/<substudy ID>/`), and how to run the experiments. Do not mention progress or status here (unless
-    results change an existing verdict), that goes in the phase index (the Studies table's Status column). Link an
-    artifact *file* relatively; link an artifact *folder* by its GitHub tree URL
+    repetitive* description of the sub study, including outputs, and key quantitative results. Includes a brief section
+    for the motivation, the methodology and findings, any interesting insights, a dedicated `Artifacts` section (the
+    per-sub-study artifact listing: which runs back its numbers, and the slim schema each was promoted to, under
+    `artifacts/<substudy ID>/`), and how to run the experiments. Do not mention progress or status here (unless results
+    change an existing verdict), that goes in the phase index (the Studies table's Status column). Link an artifact
+    *file* relatively; link an artifact *folder* by its GitHub tree URL
     (`https://github.com/aidotse/cafl4ds/tree/main/docs/experiments/...`), since a folder has no page on the docs site.
 
 - `<study ID>/audit.md` - the study's audit, see *Writing audits* below.
@@ -173,9 +173,9 @@ Every new page also needs an entry in the site nav (the `nav` key in `zensical.t
 
 ### Writing audits
 
-Audits (`docs/experiments/phase<ID>/<study ID>/audit.md`) are peer-review-style critiques of a completed study or
-sub-study group. They judge whether each claim / conclusion is earned. They double as a remediation record: findings get
-fixed, and the audit tracks where each one landed. Follow this formula:
+Audits (`docs/experiments/phase<ID>/<study ID>/audit.md`) are academic-grade, peer-review-style critiques of a completed
+study or sub-study group. They judge whether each claim / conclusion is earned. They double as a remediation record:
+findings get fixed, and the audit tracks where each one landed. Follow this formula:
 
 - **Language.** Compact but accessible — the same style as *Explaining your work* below (one idea per sentence, signpost
     the logic, unpack a term before leaning on it). Keep every load-bearing number; cut the padding, not the content. No
@@ -188,8 +188,7 @@ fixed, and the audit tracks where each one landed. Follow this formula:
 - **Number audit.** Recompute every headline count and number from the tracked artifacts, not from the docs. Two places
     to look beyond the substudy's own runs: sibling substudies that re-run the same config (a reader's count must hold
     on every run of it), and any later change to the counting rule (re-score the earlier counts under it). Check that
-    the summaries (index rows, study and substudy summaries) keep the detail doc's scope qualifiers, e.g. "only at the
-    deeper well".
+    the summaries (index rows, study and substudy summaries) keep the detail doc's scope qualifiers.
 
 Next, proceed with the main body of the audit:
 
