@@ -2,7 +2,8 @@
 
 Peer-review-style audit of the representation-degradation failure-mode sub-studies (P0.5.0 mask-ratio lever → P0.5.1
 over-powered-decoder lever → P0.5.2 the from-scratch full-rank crater + the candidate MAE-native readers), read against
-the substudy docs, their summaries, and the promoted artifacts under [`artifacts/`](artifacts/)
+the substudy docs, their summaries, and the promoted artifacts under
+[`artifacts/`](https://github.com/aidotse/cafl4ds/tree/main/docs/experiments/phase0/P0.5/artifacts/)
 (`P0.5.0/comparison_seed{0..4}`, `P0.5.1/comparison_seed{0..4}`,
 `P0.5.2/{nseed_seed*,capacity_e*,lever_*,continue_well_*}`). It reviews *conclusions*, not arithmetic — the numbers were
 spot-checked against the JSON gates and reproduce (the P0.5.2 5-seed crater/RankMe/`alignment_strong` table, the

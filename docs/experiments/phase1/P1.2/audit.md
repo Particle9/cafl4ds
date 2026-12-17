@@ -5,7 +5,8 @@ read), **P1.2.2** (the MAE recipe diagnosis), **P1.2.4** (attribution and wideni
 payoff curve and the wider task panel). P1.2.3 folded into P1.5 and P1.3 before any design, so there is nothing of it to
 audit. The audit reads the detail docs ([`P1.2.0.md`](P1.2.0.md), [`.1`](P1.2.1.md), [`.2`](P1.2.2.md),
 [`.4`](P1.2.4.md), [`.5`](P1.2.5.md)), their summaries, the study summary ([`index.md`](index.md)), the
-[phase index](../index.md), and the promoted artifacts under [`artifacts/`](artifacts/).
+[phase index](../index.md), and the promoted artifacts under
+[`artifacts/`](https://github.com/aidotse/cafl4ds/tree/main/docs/experiments/phase1/P1.2/artifacts/).
 
 The code was reviewed as it ran (commit `87643ae`, the tip of `feat/P1.2`); the files in scope are unchanged at
 `d0ca808` for P1.2's settings. Every report was re-run from the raw outputs on the project share. Later studies enter

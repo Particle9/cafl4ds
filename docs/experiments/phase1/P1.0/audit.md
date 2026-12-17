@@ -3,7 +3,8 @@
 Peer-review audit of the Phase-1 harness sub-studies — **P1.0.0** (loop-integration harness), **P1.0.1** (arm-alignment
 divergence certificate), **P1.0.2** (deployment-prototype de-risker) — read against the substudy docs
 ([`P1.0.0.md`](P1.0.0.md), [`.1`](P1.0.1.md), [`.2`](P1.0.2.md)), their summaries, the [phase index](../index.md), and
-the promoted artifacts under [`artifacts/`](artifacts/).
+the promoted artifacts under
+[`artifacts/`](https://github.com/aidotse/cafl4ds/tree/main/docs/experiments/phase1/P1.0/artifacts/).
 
 P1.0 is an **engineering** study — it builds the open loop and doesn't interpret signals — so this audit prioritizes
 **code correctness** over scientific claims. The few science-shaped assertions it does make (the alignment certificate,

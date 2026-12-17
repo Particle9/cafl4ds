@@ -2,10 +2,11 @@
 
 Peer-review-style audit of the forgetting failure-mode sub-studies (P0.3.0 → … → P0.3.8, later extended by this audit's
 own P0.3.9/P0.3.10 follow-ons), read against the substudy docs, their summaries, and the promoted artifacts under
-[`artifacts/`](artifacts/) (`P0.3.0`, `P0.3.1`, `P0.3.4`, `P0.3.5`, `P0.3.6`, `P0.3.7`, `P0.3.8`, plus the follow-on
-`P0.3.9`/`P0.3.10`). It reviews *conclusions*, not arithmetic — the numbers were spot-checked against the JSON gates and
-reproduce (the P0.3.6 dose-response, the P0.3.4 N=5 fire, the P0.3.5 kNN/recovery reads, and the P0.3.8 arms were all
-re-read from the artifacts).
+[`artifacts/`](https://github.com/aidotse/cafl4ds/tree/main/docs/experiments/phase0/P0.3/artifacts/) (`P0.3.0`,
+`P0.3.1`, `P0.3.4`, `P0.3.5`, `P0.3.6`, `P0.3.7`, `P0.3.8`, plus the follow-on `P0.3.9`/`P0.3.10`). It reviews
+*conclusions*, not arithmetic — the numbers were spot-checked against the JSON gates and reproduce (the P0.3.6
+dose-response, the P0.3.4 N=5 fire, the P0.3.5 kNN/recovery reads, and the P0.3.8 arms were all re-read from the
+artifacts).
 
 Every point below has the same shape: **Issue** (what the audit found), **Remediation** (what to do — tagged `[wording]`
 doc-edit / `[analysis]` post-hoc / `[engineering]` build-and-confirm / `[new runs]` re-run an existing config /

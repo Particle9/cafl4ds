@@ -58,8 +58,9 @@ readiness (A2, C1) landed in the calibration's favour, so the ✅ ends up **stro
     byte-identical). Re-ran ×4 seeds: the fire vanishes at both surfaces — max @ proj 2.44 → 1.82, @ bb 2.07 → 1.72
     (both under the 2.0 bar); fires 3/4 → 0/4 @ proj, 2/4 → 0/4 @ bb. The one survivor is the genuine `offdiag_cov`@bb
     liability, correctly untouched. Guarded by `test_restrict_to_classes_matches_probe_class_span`; artifacts promoted
-    under [`artifacts/P0.2.4/low_diversity_matched/`](artifacts/P0.2.4/low_diversity_matched/). Phase-1 carry: apply the
-    fix to the live era eval sets.
+    under
+    [`artifacts/P0.2.4/low_diversity_matched/`](https://github.com/aidotse/cafl4ds/tree/main/docs/experiments/phase0/P0.2/artifacts/P0.2.4/low_diversity_matched/).
+    Phase-1 carry: apply the fix to the live era eval sets.
 
 **A3 — "The instruments complement each other" is weaker than it sounds.**
 
@@ -191,14 +192,14 @@ readiness (A2, C1) landed in the calibration's favour, so the ✅ ends up **stro
     extra seeds at bs128/bs256.
 - **Conclusion** *(corrected — net favourable)* — Wording applied (P0.2.2 E3 + distillate) — and then *corrected* by a
     16-seed rerun of all four correlation cells (the rider;
-    [`artifacts/P0.2.2/E3_16seed/`](artifacts/P0.2.2/E3_16seed/)). The "not correlation-invariant" half holds and
-    strengthens: IID RankMe@proj separation (mean 17.4) is ~2× any correlated cell (means 7–9). But the specific
-    *valley* was a 4-seed artifact — it does not replicate. At 16 seeds the worst RankMe@proj min is at full
-    class-blocking (3.73), not the intermediate bs128, and `var@proj`'s below-bar dips land at bs128 / full blocks, not
-    the claimed bs256 — so the "two instruments co-dip at one intermediate block size" reading is gone. The robust
-    picture is a ~2× haircut the instant correlation appears, then roughly flat; RankMe@proj never fails the 2.0 bar
-    (P(< bar) = 0 across 16 seeds), while `var@proj` turns seed-dependently marginal. The docs were updated to this
-    corrected reading.
+    [`artifacts/P0.2.2/E3_16seed/`](https://github.com/aidotse/cafl4ds/tree/main/docs/experiments/phase0/P0.2/artifacts/P0.2.2/E3_16seed/)).
+    The "not correlation-invariant" half holds and strengthens: IID RankMe@proj separation (mean 17.4) is ~2× any
+    correlated cell (means 7–9). But the specific *valley* was a 4-seed artifact — it does not replicate. At 16 seeds
+    the worst RankMe@proj min is at full class-blocking (3.73), not the intermediate bs128, and `var@proj`'s below-bar
+    dips land at bs128 / full blocks, not the claimed bs256 — so the "two instruments co-dip at one intermediate block
+    size" reading is gone. The robust picture is a ~2× haircut the instant correlation appears, then roughly flat;
+    RankMe@proj never fails the 2.0 bar (P(< bar) = 0 across 16 seeds), while `var@proj` turns seed-dependently
+    marginal. The docs were updated to this corrected reading.
 
 **D2 — Backbone per-dim variance under point collapse is *sign-unstable*, not merely null.**
 

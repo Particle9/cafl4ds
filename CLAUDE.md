@@ -138,7 +138,9 @@ sub-study group goes in that study's `audit.md`.
     brief section for the motivation, the methodology and findings, any interesting insights, a dedicated `Artifacts`
     section (the per-sub-study artifact listing: which runs back its numbers, and the slim schema each was promoted to,
     under `artifacts/<substudy ID>/`), and how to run the experiments. Do not mention progress or status here (unless
-    results change an existing verdict), that goes in the phase index (the Studies table's Status column).
+    results change an existing verdict), that goes in the phase index (the Studies table's Status column). Link an
+    artifact *file* relatively; link an artifact *folder* by its GitHub tree URL
+    (`https://github.com/aidotse/cafl4ds/tree/main/docs/experiments/...`), since a folder has no page on the docs site.
 
 - `<study ID>/audit.md` - the study's audit, see *Writing audits* below.
 

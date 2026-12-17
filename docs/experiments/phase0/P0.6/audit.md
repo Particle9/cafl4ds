@@ -2,7 +2,8 @@
 
 Peer-review-style audit of the JE-forgetting failure-mode sub-studies (P0.6.0 the JE vehicle + the label-free projector
 *canary* reader → P0.6.1 the *past-data-free* current-stream drift reader), read against the substudy docs, their
-summaries, the study summary [`index.md`](index.md), and the promoted artifacts under [`artifacts/`](artifacts/)
+summaries, the study summary [`index.md`](index.md), and the promoted artifacts under
+[`artifacts/`](https://github.com/aidotse/cafl4ds/tree/main/docs/experiments/phase0/P0.6/artifacts/)
 (`P0.6.0/{aonly_nseed,deepen_eb60,mae_contrast, replay_nseed_refuted,scouts,dose_fyi}`,
 `P0.6.1/comparison_aonly_seed{0..4}`). It reviews *conclusions*, not arithmetic — the numbers were spot-checked against
 the JSON gates and reproduce (the P0.6.0 4/5 eb40 fire and the eb60 deepen, the canary-drift and projector-geometry

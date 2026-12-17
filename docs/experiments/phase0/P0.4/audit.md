@@ -2,7 +2,8 @@
 
 Peer-review audit of the instability failure-mode sub-studies (P0.4.0 LR-driven divergence → P0.4.1 data
 surprise/shock), read against the substudy docs, their summaries, and the promoted artifacts under
-[`artifacts/`](artifacts/) (`P0.4.0/{dose_seed0,dose_seed1,batch16_seed0}`,
+[`artifacts/`](https://github.com/aidotse/cafl4ds/tree/main/docs/experiments/phase0/P0.4/artifacts/)
+(`P0.4.0/{dose_seed0,dose_seed1,batch16_seed0}`,
 `P0.4.1/{gate_seed0,gate_seed1,dataset_scrambled,scale_dose,scale_dose_seeded}`). It reviews *conclusions*, not
 arithmetic — the numbers were spot-checked against the JSON gates and reproduce (the two-seed divergence dose-response,
 the batch-16 ablation, the two-seed surprise gate, the phase-scramble non-fire, and the amplitude ladder were all

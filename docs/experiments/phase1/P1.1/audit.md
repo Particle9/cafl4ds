@@ -5,7 +5,7 @@ single-drive reading rule), **P1.1.2** (the label-free lens screen) and **P1.1.3
 also audits **P1.1.4** (the reading foundation for P1.3's setup), which this audit opened. The audit reads them against
 their detail docs ([`P1.1.0.md`](P1.1.0.md), [`.1`](P1.1.1.md), [`.2`](P1.1.2.md), [`.3`](P1.1.3.md)), their summaries,
 the study summary ([`index.md`](index.md)), the [phase index](../index.md), and the promoted artifacts under
-[`artifacts/`](artifacts/).
+[`artifacts/`](https://github.com/aidotse/cafl4ds/tree/main/docs/experiments/phase1/P1.1/artifacts/).
 
 The code was reviewed as it ran (commit `818dcd4`, the tip of `feat/P1.1`). The shared modules were also read as they
 stand at P1.2's close (`87643ae`), to check that P1.1's documented commands still compute what they did. Later studies
