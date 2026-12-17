@@ -11,12 +11,12 @@ Presentation decks on the project's results, one directory per deck, built on th
 - A deck renders with [Quarto](https://quarto.org/) alone: no Python or Jupyter. Its charts are Apache ECharts, drawn in
     the browser from a generated `assets/data.js`.
 - `slides/build.sh [OUT]` renders every deck and copies each to `OUT/<deck>/` (default `public/slides/`).
-- The release pipeline's docs job (`.github/workflows/reusable-pipeline.yml`) runs it right after `mkdocs build`, so the
-    decks ship in the same GitHub Pages artifact as the docs. A repository has one Pages site, so they cannot deploy on
-    their own. A deck therefore goes live with the next release, or when the manual "Publish site" workflow
+- The release pipeline's docs job (`.github/workflows/reusable-pipeline.yml`) runs it right after `zensical build`, so
+    the decks ship in the same GitHub Pages artifact as the docs. A repository has one Pages site, so they cannot deploy
+    on their own. A deck therefore goes live with the next release, or when the manual "Publish site" workflow
     (`.github/workflows/publish-site.yml`) is run on `main`.
-- The docs site's Slides tab opens a landing page, `docs/slides/index.md`, which mkdocs builds to `slides/index.html`
-    beside the decks. Add a new deck there and to the Slides section of `mkdocs.yaml`'s nav.
+- The docs site's Slides tab opens a landing page, `docs/slides/index.md`, which Zensical builds to `slides/index.html`
+    beside the decks. Add a new deck there and to the Slides section of `zensical.toml`'s nav.
 - Rendered output (`index.html`, `index_files/`, `.quarto/`) is not committed.
 - Decks share one copy of ECharts: `p0-findings/assets/vendor/echarts.min.js` is a symlink to the `p1-findings` copy,
     and `build.sh` copies with `-L`, so each published deck gets the real file.

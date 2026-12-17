@@ -23,7 +23,7 @@ Guidance for Claude Code (claude.ai/code) in this repo.
 
 ## Environment (uv)
 
-- **`uv`**-managed, Python `>=3.10` (`.venv` is 3.12). `uv sync --group dev` to set up; prefix everything with `uv run`.
+- **`uv`**-managed, Python `>=3.11` (`.venv` is 3.12). `uv sync --group dev` to set up; prefix everything with `uv run`.
 - Versioning is git-tag-based via `hatch-vcs`.
 - For experiments sync `uv` with `--extra cpu` (laptops/CI) or `--extra cu124` (NVIDIA GPU).
 - Read `docs/developing.md` ONLY if explicitly asked to run on Gaudi hardware or by user request.
@@ -159,7 +159,7 @@ resolution details necessary for agents to understand and reproduce the work. Th
 `<study ID>/<substudy ID>-summary.md`) are the target for human readers and reviewers, that wish to understand the
 problems, the methods, and the takeaways of the respective (sub)study with minimal effort.
 
-Every new page also needs an entry in the site nav (the `nav` key in `mkdocs.yaml`). The nav mirrors the folders:
+Every new page also needs an entry in the site nav (the `nav` key in `zensical.toml`). The nav mirrors the folders:
 
 - One tab per phase, opening with the phase index as `Overview`.
 - One section per study, titled `<study ID> <short title>`. It holds, in order: `Overview` (the study summary),

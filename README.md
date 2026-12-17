@@ -3,7 +3,7 @@
 [![CI](https://github.com/aidotse/cafl4ds/actions/workflows/ci.yml/badge.svg)](https://github.com/aidotse/cafl4ds/actions/workflows/ci.yml)
 [![Tests](https://aidotse.github.io/cafl4ds/exported/tests.svg)](https://aidotse.github.io/cafl4ds/exported/pytest.html)
 [![Coverage](https://aidotse.github.io/cafl4ds/exported/coverage.svg)](https://aidotse.github.io/cafl4ds/exported/coverage/)
-[![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue)](https://www.python.org/downloads/)
+[![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/license/mit)
 [![Code style: Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://docs.astral.sh/ruff/)
 

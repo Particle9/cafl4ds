@@ -4,7 +4,7 @@
 #   slides/build.sh [OUT]     # OUT defaults to public/slides
 #
 # Each deck (a directory holding index.qmd) is rendered with Quarto alone (no Python) and copied to OUT/<deck>/
-# together with the files it loads at runtime: index_files/, assets/ and style.css. CI runs this after `mkdocs build`,
+# together with the files it loads at runtime: index_files/, assets/ and style.css. CI runs this after `zensical build`,
 # so the decks are published under the docs site (https://aidotse.github.io/cafl4ds/slides/<deck>/).
 set -euo pipefail
 
