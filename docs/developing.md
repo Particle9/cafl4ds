@@ -32,8 +32,25 @@ Docker Hub as `intel/gaudi-pytorch-installer`; the older `vault.habana.ai` regis
 Gaudi numbers are not directly comparable across the two images: a change of PyTorch build and device arithmetic moves
 them, even at the same seed and settings. The Phase 0 through P1.2 docs and launchers name `gaudi-env-cafl4ds:latest`,
 which meant the Ubuntu 22.04 image at the time. To reproduce one of those numbers exactly, swap in
-`gaudi-env-cafl4ds:ubuntu22.04`. To compare new work against one, re-run it on the current image. The retired image's
-base can no longer be pulled, so the local `:ubuntu22.04` image is the only copy; keep it.
+`gaudi-env-cafl4ds:ubuntu22.04`. To compare new work against one, re-run it on the current image.
+
+The retired image cannot be rebuilt: its base image can no longer be pulled. A backup of the built image lives on the
+project share, beside its checksum and image ID:
+
+```bash
+/mnt/pr_2018_scaleout_workdir/cafl4ds/docker/gaudi-env-cafl4ds_ubuntu22.04.tar.gz         # docker save, gzipped
+/mnt/pr_2018_scaleout_workdir/cafl4ds/docker/gaudi-env-cafl4ds_ubuntu22.04.tar.gz.sha256
+/mnt/pr_2018_scaleout_workdir/cafl4ds/docker/gaudi-env-cafl4ds_ubuntu22.04.image-id
+```
+
+If the local image is lost, restore it (the tag comes back with it):
+
+```bash
+cd /mnt/pr_2018_scaleout_workdir/cafl4ds/docker
+sha256sum -c gaudi-env-cafl4ds_ubuntu22.04.tar.gz.sha256
+gunzip -c gaudi-env-cafl4ds_ubuntu22.04.tar.gz | docker load
+docker image inspect -f '{{.Id}}' gaudi-env-cafl4ds:ubuntu22.04   # should match the .image-id file
+```
 
 ### 2. Check the hardware
 

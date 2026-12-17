@@ -5,6 +5,8 @@
 #
 # This file can no longer be rebuilt: its base image lived on vault.habana.ai, which has been retired. The local image
 # `gaudi-env-cafl4ds:ubuntu22.04` is the copy to use (it was `gaudi-env-cafl4ds:latest` while it was current).
+# A `docker save` backup lives on the project share, /mnt/pr_2018_scaleout_workdir/cafl4ds/docker/; restore steps are in
+# docs/developing.md.
 #
 # Build cmd (historical):
 #
