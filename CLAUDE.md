@@ -16,13 +16,14 @@ Guidance for Claude Code (claude.ai/code) in this repo.
 - **`docs/experiments/` is the implementation state** - also split hierarchically for targeted agent reads. To find
     implementation states, always read the phase landing page `docs/experiments/phase<X>/index.md` first (e.g.
     `docs/experiments/phase0/index.md`), and use the routing table in that file to find the exact substudy file you
-    need. Never read an entire directory at once; read only the sub-studies required for the task. The
-    `docs/experiments/latest-results/` directory is the distilled logbook — concise study/substudy summaries reached via
-    the phase index, not a router in its own right.
+    need. Never read an entire directory at once; read only the sub-studies required for the task. Each study has its
+    own folder, `docs/experiments/phase<X>/<study ID>/`, holding everything about it: the study summary, each substudy's
+    summary and detail doc, the audit, and the promoted artifacts (layout under *Documenting experiments*). A study's
+    `index.md` is its summary, not a router: always route via the phase index's Studies table.
 
 ## Environment (uv)
 
-- **`uv`**-managed, Python `>=3.10` (`.venv` is 3.12). `uv sync --group dev` to set up; prefix everything with `uv run`.
+- **`uv`**-managed, Python `>=3.11` (`.venv` is 3.12). `uv sync --group dev` to set up; prefix everything with `uv run`.
 - Versioning is git-tag-based via `hatch-vcs`.
 - For experiments sync `uv` with `--extra cpu` (laptops/CI) or `--extra cu124` (NVIDIA GPU).
 - Read `docs/developing.md` ONLY if explicitly asked to run on Gaudi hardware or by user request.
@@ -58,12 +59,12 @@ Tasks are **`poe`** tasks — `uv run poe <task>`; Run `uv run poe --help` to se
 
 ## Claude Code in this repo
 
-Runs behind a token-compression pipeline (RTK shell-hook + Headroom API proxy): bash output may be RTK-filtered.
+May run behind a token-compression pipeline (RTK shell-hook + Headroom API proxy): bash output may be RTK-filtered.
 
 ## Documenting experiments
 
 This is a guide for how to add documentation on new studies or sub-studies. See notes above on `docs/experiments`. See
-\`Explaining your work' below for how to communicate results. There are different levels of granularity at play (here:
+*Explaining your work* below for how to communicate results. There are different levels of granularity at play (here:
 most concise to least concise): A `phase` is composed of `studies`, which are in turn composed of `substudies`. This
 corresponds to the following docs hierarchy:
 
@@ -88,10 +89,12 @@ corresponds to the following docs hierarchy:
         both levels). Sub-study rows follow the conventions below. The columns are:
 
         - **ID** - e.g. Px.y.z, the identifier of the substudy.
-        - **Study / sub-study** - A short title for the study or sub-study in question, wrapped as a link to its longer
-            summary in `latest-results/`. Marked with the type of work done in the study or substudy, one of `engineering`,
-            `analysis`, `new substudy`, `wording`, `new runs`, `other`.
-        - **What it does** - a summary of the intent ("what are we testing or hoping to achieve?"), not overly verbose or
+        - **Study / sub-study** - A short title for the study or sub-study in question, wrapped as a link to its summary:
+            `<study ID>/<substudy ID>-summary.md` for a sub-study row (its detail doc `<study ID>/<substudy ID>.md` until
+            the summary exists). A not-yet-split `P1.x` row stays unlinked here; its design notes, if any
+            (`<study ID>/design.md`), are linked from its *What it does* cell. Marked with the type of work done in the
+            study or substudy, one of `engineering`, `analysis`, `new substudy`, `wording`, `new runs`, `other`.
+        - **What it does** - a summary of the intent ("what are we testing or hoping to achieve?"), not verbose or
             technical. Keep the style uniform: cell opens with `Motivation:`.
         - **Status / Outcome** - follows `<marker> **<label>** (<finding>)` — marker ∈ ✅ / ✅\* / 🟡 / 🔲, label ∈ `Complete` /
             `Runs complete` / `Designed, awaiting runs`. A very high level summary of the findings.
@@ -101,22 +104,45 @@ corresponds to the following docs hierarchy:
 
     - **Handover** - a summary of the information that is especially pertinent for future project studies and phases.
 
-- `docs/experiments/latest-results/<study ID>.md` (e.g. `P0.6.md`) - a study-wide **executive summary**, for a reader
-    who may not know the project and does not want to dig. Plain, transparent language, ≲ 100 lines, exactly three
-    subsections: **The value proposition**, **Results**, **The one-line takeaway**. It sits one level above the
-    sub-study summaries.
+Below the phase index, everything about one study lives in that study's folder, `docs/experiments/phase<ID>/<study ID>/`
+(e.g. `phase1/P1.2/`). Example:
 
-- `docs/experiments/latest-results/<substudy ID>.md` (e.g. `P0.6.0.md`)- a *concise* summary of the results / what was
-    achieved in the particular substudy. Avoid too many details (in particular: NO results numbers); this is a brief
-    take-away from the study and is the target of the links from the index above. It, in turn links to the detail doc
-    one level down in `phase<ID>/<substudy ID>.md`.
+```
+phase1/P1.2/
+  index.md               study summary
+  P1.2.4-summary.md      substudy summary ("distillate")
+  P1.2.4.md              substudy detail doc
+  audit.md               the study's audit (once one is run)
+  artifacts/P1.2.4/      the substudy's promoted artifacts
+```
 
-- `docs/experiments/phase<ID>/<substudy ID>.md` - a detailed, *but not overly verbose or repetitive* description of the
-    sub study, including outputs, and key quantitative results. Includes (roughly) a brief section for the motivation,
-    the methodology and findings, any interesting insights, a dedicated `Artifacts` section (the per-sub-study artifact
-    listing: which runs back its numbers, and the slim schema each was promoted to), and how to run the experiments. Do
-    not mention progress or status here (unless results change an existing verdict), that goes in the top-level index
-    file.
+The bare substudy ID names the detail doc; the summary carries the `-summary` suffix. A study's folder is created with
+its first file: either pre-work design notes (`<study ID>/design.md`, e.g. `P1.6/design.md`) or its first substudy's
+detail doc. A substudy's summary is written when its first results land. The study summary `index.md` is written with
+the study's first substudy summary and kept in sync as substudies complete. There is one audit per study: an audit of a
+sub-study group goes in that study's `audit.md`.
+
+- `<study ID>/index.md` (e.g. `phase0/P0.6/index.md`) - the study summary: a study-wide **executive summary**, for a
+    reader who may not know the project and does not want to dig. Plain, transparent language, ≲ 100 lines, exactly
+    three subsections: **The value proposition**, **Results**, **The one-line takeaway**. It sits one level above the
+    substudy summaries.
+
+- `<study ID>/<substudy ID>-summary.md` (e.g. `phase0/P0.6/P0.6.0-summary.md`) - the substudy summary: a *concise*
+    summary of the results / what was achieved in the particular substudy. Avoid too many details (in particular: NO
+    results numbers); this is a brief take-away from the study and is the target of the links from the phase index's
+    Studies table (and from the study summary). It, in turn, links to the detail doc beside it, `<substudy ID>.md`.
+    Older docs and audits call it the substudy's *distillate*. Roughly: ≲ 100 lines.
+
+- `<study ID>/<substudy ID>.md` (e.g. `phase0/P0.6/P0.6.0.md`) - the detail doc: a detailed, *but not overly verbose or
+    repetitive* description of the sub study, including outputs, and key quantitative results. Includes a brief section
+    for the motivation, the methodology and findings, any interesting insights, a dedicated `Artifacts` section (the
+    per-sub-study artifact listing: which runs back its numbers, and the slim schema each was promoted to, under
+    `artifacts/<substudy ID>/`), and how to run the experiments. Do not mention progress or status here (unless results
+    change an existing verdict), that goes in the phase index (the Studies table's Status column). Link an artifact
+    *file* relatively; link an artifact *folder* by its GitHub tree URL
+    (`https://github.com/aidotse/cafl4ds/tree/main/docs/experiments/...`), since a folder has no page on the docs site.
+
+- `<study ID>/audit.md` - the study's audit, see *Writing audits* below.
 
 - `slides/` - slide decks, one deck / presentation for every phase of the project. Here we keep the highest level
     insights, takeaways, experiment design descriptions, and results, all displayed visually wherever possible. Its for
@@ -130,16 +156,26 @@ for an audit, see below, or as consequence of user feedback), avoid language or 
 ("Changed <date>:...", "Updated:...", etc.), but rather simply make the edits in place: docs should not track their
 change history explicitly.
 
-While all docs target human readers and reviewers, the detailed docs at `docs/experiments/phase<ID>/` also include the
-high resolution details necessary for agents to understand and reproduce the work. The distillates in
-`docs/experiments/latest-results` is the target for human readers and reviewers, that wish to understand the problems,
-the methods, and the takeaways of the respective (sub)study with minimal effort.
+While all docs target human readers and reviewers, the detail docs (`<study ID>/<substudy ID>.md`) also include the high
+resolution details necessary for agents to understand and reproduce the work. The summaries (`<study ID>/index.md` and
+`<study ID>/<substudy ID>-summary.md`) are the target for human readers and reviewers, that wish to understand the
+problems, the methods, and the takeaways of the respective (sub)study with minimal effort.
+
+Every new page also needs an entry in the site nav (the `nav` key in `zensical.toml`). The nav mirrors the folders:
+
+- One tab per phase, opening with the phase index as `Overview`.
+- One section per study, titled `<study ID> <short title>`. It holds, in order: `Overview` (the study summary),
+    `Design   notes` (if any), one group per substudy titled `<substudy ID> <short title>` holding `Summary` then
+    `Details`, and `Audit`. Entries appear only once their file exists; a substudy with only a detail doc is a single
+    leaf.
+- Studies and substudies are ordered by numeric ID (P0.3.10 after P0.3.9).
+- Pages under `artifacts/` are never added; `not_in_nav` excludes them.
 
 ### Writing audits
 
-Audits (`docs/experiments/audits/<ID>.md`) are peer-review-style critiques of a completed study or sub-study group. They
-judge whether each claim / conclusion is earned. They double as a remediation record: findings get fixed, and the audit
-tracks where each one landed. Follow this formula:
+Audits (`docs/experiments/phase<ID>/<study ID>/audit.md`) are academic-grade, peer-review-style critiques of a completed
+study or sub-study group. They judge whether each claim / conclusion is earned. They double as a remediation record:
+findings get fixed, and the audit tracks where each one landed. Follow this formula:
 
 - **Language.** Compact but accessible — the same style as *Explaining your work* below (one idea per sentence, signpost
     the logic, unpack a term before leaning on it). Keep every load-bearing number; cut the padding, not the content. No
@@ -152,8 +188,7 @@ tracks where each one landed. Follow this formula:
 - **Number audit.** Recompute every headline count and number from the tracked artifacts, not from the docs. Two places
     to look beyond the substudy's own runs: sibling substudies that re-run the same config (a reader's count must hold
     on every run of it), and any later change to the counting rule (re-score the earlier counts under it). Check that
-    the summaries (index rows, `latest-results/`) keep the detail doc's scope qualifiers, e.g. "only at the deeper
-    well".
+    the summaries (index rows, study and substudy summaries) keep the detail doc's scope qualifiers.
 
 Next, proceed with the main body of the audit:
 
@@ -190,10 +225,10 @@ Next, proceed with the main body of the audit:
         limitation, honestly deferred — not fixable now).
 
 - **The audit is not the home of the results:** when a remediation produces experimental findings (`[new runs]`,
-    `[new substudy]`, or an `[analysis]` that yields new numbers), those findings are folded back into thethe substudy
-    docs (the `latest-results` distillate + the phase detail doc, or a new substudy doc if the arc warrants one); the
-    Conclusion carries only the verdict label, a one-line outcome, and a **pointer** to where it landed — never raw
-    numbers or results directly (other than in summary).
+    `[new substudy]`, or an `[analysis]` that yields new numbers), those findings are folded back into the substudy docs
+    (the substudy summary + the detail doc, or a new substudy doc if the arc warrants one); the Conclusion carries only
+    the verdict label, a one-line outcome, and a **pointer** to where it landed — never raw numbers or results directly
+    (other than in summary).
 
 ## Explaining your work
 

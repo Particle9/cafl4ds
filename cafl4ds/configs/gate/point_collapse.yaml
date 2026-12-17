@@ -1,6 +1,6 @@
 # Point-collapse gate (P0.2.1) — the default positive-control pass criterion.
 #
-# A numeric pass criterion (a gate, not an eyeball read) — see docs/experiments/phase0/P0.2.1.md.
+# A numeric pass criterion (a gate, not an eyeball read) — see docs/experiments/phase0/P0.2/P0.2.1.md.
 # P0.2.1 REDESIGNED the gate. Two changes from P0.2, both driven by what the runs do:
 #   1. Gate on RANKME SEPARATION, not loss. In this regime BOTH arms reach loss ~-0.9 (a low
 #      cosine loss is compatible with a healthy SimSiam), so the loss no longer discriminates —

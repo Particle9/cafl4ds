@@ -27,7 +27,7 @@ blind spot? — and a fire *or* a clean null is a legitimate result, so the verd
 either way. On the P0.5.2 degrade-from-competent vehicle the panel also carries the MAE-native
 candidates (`clusterability`, `attn_distance`, `alignment_strong`); a fire closes the mode's
 portfolio gap, a clean null against a genuine crater is a strong earned negative. See
-``docs/experiments/phase0/P0.5.0.md``, ``P0.5.1.md`` and ``P0.5.2.md``.
+``docs/experiments/phase0/P0.5/P0.5.0.md``, ``P0.5.1.md`` and ``P0.5.2.md``.
 
 Examples:
     Fast network-free smoke (synthetic; 4 patches at img16, so keep the shortcut ratio >= ~0.25)::

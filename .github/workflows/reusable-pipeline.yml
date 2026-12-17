@@ -264,7 +264,7 @@ jobs:
           uv run poe docs
       # Slide decks under slides/ are published inside the same Pages artifact, at
       # public/slides/<deck>/ (one Pages site per repo, so they cannot deploy separately).
-      # They render with Quarto alone; this runs after mkdocs, which empties public/.
+      # They render with Quarto alone; this runs after the Zensical docs build, which empties public/.
       - name: Set up Quarto
         uses: quarto-dev/quarto-actions/setup@8a96df13519ee81fd526f2dfca5962811136661b # v2.2.0
         with:

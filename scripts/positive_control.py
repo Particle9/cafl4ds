@@ -22,7 +22,7 @@ Both arms are **from-scratch**. The toggle is the *only* difference: the seed is
 building each arm so the two encoders start bit-identical and the augmentation RNG stays in
 lockstep, so any divergence is attributable to anti-collapse alone. The gate is the
 **contrast** between the two RankMe curves, checked numerically — see
-``docs/experiments/phase0/P0.2.1.md``.
+``docs/experiments/phase0/P0.2/P0.2.1.md``.
 
 Examples:
     Default (STL-10, CPU)::

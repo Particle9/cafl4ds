@@ -119,7 +119,7 @@ class SSLMethod(nn.Module, ABC):  # type: ignore[misc]  # nn.Module is Any witho
         variance/covariance and Wang & Isola alignment/uniformity terms are canonically defined
         and where SimSiam's collapse fingerprint (the terminal projector BatchNorm) lives. This
         lets P0.2.2 calibrate each instrument at *both* surfaces (see
-        ``docs/experiments/phase0/P0.2.2.md``).
+        ``docs/experiments/phase0/P0.2/P0.2.2.md``).
 
         Args:
             imgs: A batch of images ``[B, C, H, W]``.

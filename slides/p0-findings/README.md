@@ -37,9 +37,9 @@ cd slides/p0-findings && quarto render index.qmd
 `make_p0_data.py` is the only Python, and it runs once, in the repo's own env, when the numbers change. It needs only
 the tracked files, and names the source of every table:
 
-- Every table but two reads the artifacts under `docs/experiments/phase0/artifacts/`. That includes the per-step and
-    per-checkpoint traces (`P0.2.2/E3_16seed/iid_trajectories.json`, `P0.4.0/*/traces.json`, `P0.4.1/op_traces/`), which
-    the substudies' slimmed artifacts drop and which were promoted next to them for this deck. Each trace file records
-    its source run and the check tying it to the summary it belongs to.
+- Every table but two reads the artifacts under each study's `docs/experiments/phase0/P0.x/artifacts/`. That includes
+    the per-step and per-checkpoint traces (`P0.2.2/E3_16seed/iid_trajectories.json`, `P0.4.0/*/traces.json`,
+    `P0.4.1/op_traces/`), which the substudies' slimmed artifacts drop and which were promoted next to them for this
+    deck. Each trace file records its source run and the check tying it to the summary it belongs to.
 - The STL-10 and CIFAR-100 forgetting rows are transcribed from P0.3.2 and P0.3.4 (no artifacts exist for them), and the
     scoreboard from the Phase 0 index.

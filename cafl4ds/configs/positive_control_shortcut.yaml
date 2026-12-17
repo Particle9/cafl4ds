@@ -18,7 +18,7 @@
 # The mode is a FULL-RANK-BUT-USELESS rep, so RankMe staying high is the PRECONDITION (not a fire).
 # The gate certifies mode-induction; the DELIVERABLE (reported either way) is the reader verdict:
 # does alignment / uniformity track the probe's crater on an MAE backbone, or is there a quality
-# blind spot? See docs/experiments/phase0/P0.5.0.md, P0.5.1.md.
+# blind spot? See docs/experiments/phase0/P0.5/P0.5.0.md, P0.5.1.md.
 #
 # Multi-seed is standing policy (verdict by min-across-N): sweep `seed=0,1,2,...` over invocations.
 #

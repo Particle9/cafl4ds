@@ -1,13 +1,17 @@
 # syntax=docker/dockerfile:1.4
 #
+# Gaudi dev image: Ubuntu 24.04, Python 3.12, Gaudi software 1.24.2, PyTorch 2.13 (Habana fork). The current image,
+# used from P1.3 on. The image used through P1.2 is kept as docker/gaudi.env.ubuntu22.Dockerfile.
+#
 # Build cmd:
 #
-# docker build --secret id=internal_ca,src=$CERTS -f docker/gaudi.env.Dockerfile -t gaudi-env-cafl4ds:latest .
+# docker build --secret id=internal_ca,src=$CERTS -f docker/gaudi.env.Dockerfile -t gaudi-env-cafl4ds:ubuntu24.04 .
+# docker tag gaudi-env-cafl4ds:ubuntu24.04 gaudi-env-cafl4ds:latest
 #
 # CERTS:            <your/PEM/or/CRT/file>. Adding this --secret is optional.
 
 # ---- STAGE 1: Builder ------------------------------------------------------------------------------------------------
-FROM python:3.10-slim-bookworm AS builder
+FROM python:3.12-slim-bookworm AS builder
 
 # Bring in uv just for the lightning-fast export
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
@@ -23,11 +27,12 @@ RUN grep -vE '^(torch|torchvision|torchaudio|vllm|nvidia|triton)' requirements.t
 
 # ---- STAGE 2: Production ---------------------------------------------------------------------------------------------
 # Base Image MUST match driver version (see hl-smi)
-# Using the official Habana PyTorch installer image
+# Habana's images moved from vault.habana.ai (retired) to Docker Hub: intel/gaudi-pytorch-installer, tagged
+# <gaudi sw>-<build>-ptfork-<pytorch>-<os>. 1.24.2 matches the host driver; PyTorch is Habana's 2.13.0 fork.
 #
 # NOTE: to take advantage of these hardware-optimized binaries, we can't run in a local .venv, hence
 # `uv pip install ... --system --break-system-packages` instead of `uv sync...`
-FROM vault.habana.ai/gaudi-docker/1.24.0/ubuntu22.04/habanalabs/pytorch-installer-2.10.0:latest
+FROM intel/gaudi-pytorch-installer:1.24.2-481-ptfork-2.13.0-ubuntu24.04
 
 # Certificates
 RUN --mount=type=secret,id=internal_ca \
@@ -58,7 +63,7 @@ COPY --link --from=builder /app/pyproject.toml .
 # Install dependencies
 # 1. We use --no-deps so uv strictly installs ONLY what is in our filtered list
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv pip install --python "$(which python)" --system --break-system-packages --no-deps -r requirements.final.txt
+    uv pip install --python "$(which python3)" --system --break-system-packages --no-deps -r requirements.final.txt
 
 # Set HF_HOME to the mounted directory for HF cache. This ensures we re-download models if absolutely necessary
 # PYTHONPATH is set defensively here to take whatever may be set in the base image.

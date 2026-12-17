@@ -5,8 +5,8 @@ Run from the repo root: `uv run python slides/p0-findings/make_p0_data.py`.
 The deck itself never runs Python: its ECharts charts read `window.DeckData` from that file. Re-run this only when the
 numbers change.
 
-Each table cites its source. Most read the tracked run artifacts (`docs/experiments/phase0/artifacts/`). Where only a
-substudy doc records the numbers, they are transcribed from it. The per-step and per-checkpoint traces come from the
+Each table cites its source. Most read the tracked run artifacts (`docs/experiments/phase0/P0.x/artifacts/`). Where only
+a substudy doc records the numbers, they are transcribed from it. The per-step and per-checkpoint traces come from the
 trace files promoted next to their runs' summaries (each records its source run and the check tying it to them).
 """
 
@@ -19,7 +19,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = Path(__file__).resolve().parent / "assets" / "data.js"
-ART = ROOT / "docs/experiments/phase0/artifacts"
+EXP = ROOT / "docs/experiments/phase0"
 
 TABLES: dict[str, list[dict[str, Any]]] = {}
 
@@ -37,10 +37,17 @@ def write(name: str, rows: list[dict[str, Any]]) -> None:
     print(f"{name}: {len(rows)} rows")
 
 
+def art(rel: str | Path) -> Path:
+    """A tracked artifact path, given as `<substudy ID>/...` (each study keeps its artifacts in its own folder)."""
+    sub = Path(rel).parts[0]
+    study = ".".join(sub.split(".")[:2])
+    return EXP / study / "artifacts" / rel
+
+
 def load(path: str | Path) -> dict[str, Any]:
-    """Read one JSON object, relative to the artifacts dir unless absolute."""
+    """Read one JSON object, given as `<substudy ID>/...` (see `art`) unless absolute."""
     p = Path(path)
-    data: dict[str, Any] = json.loads((p if p.is_absolute() else ART / p).read_text())
+    data: dict[str, Any] = json.loads((p if p.is_absolute() else art(p)).read_text())
     return data
 
 

@@ -3,7 +3,7 @@
 The candidate readers themselves are already guarded by ``test_measurements.py`` (clusterability
 separates structure from noise, ``mean_attention_distance`` known-answer, ``alignment`` identity/rise)
 and ``test_monitor.py``. What had **no** regression guard — and the P0.5 code-validity audit
-(``docs/experiments/audits/P0.5.md`` §E, C4/E1) flagged it — is the load-bearing *harness* arithmetic
+(``docs/experiments/phase0/P0.5/audit.md`` §E, C4/E1) flagged it — is the load-bearing *harness* arithmetic
 that turns two arms' health records into the mode verdict: the sign-normalized ``_reader_verdict``, the
 four-condition ``_evaluate_shortcut_gate`` (RankMe-frac precondition, kNN-primary crater orientation,
 loss-does-not-alarm), and the P0.3.9 warm-up-recovery diagnostic. A future mis-wire (a flipped reader

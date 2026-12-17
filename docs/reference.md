@@ -1,9 +1,10 @@
-# API Reference
+# API reference
 
 This page is generated **automatically from your code's docstrings** by [mkdocstrings](https://mkdocstrings.github.io/).
-At build time it imports the listed modules, reads their docstrings, and renders typed, cross-linked API docs — so the
-reference never drifts from the code as long as your docstrings are accurate. This project configures the **Google
-docstring style** (`docstring_style: google` in `mkdocs.yaml`).
+At build time it reads your package's source with [Griffe](https://mkdocstrings.github.io/griffe/), parses the
+docstrings, and renders typed, cross-linked API docs — so the reference never drifts from the code as long as your
+docstrings are accurate. This project configures the **Google docstring style** (`docstring_style = "google"` in
+`zensical.toml`).
 
 ## Writing docstrings mkdocstrings can render
 
@@ -29,32 +30,37 @@ Type hints are picked up automatically, so you don't repeat types in the docstri
 
 ## Documenting a new module
 
-Add a mkdocstrings **identifier block** — three colons followed by the dotted import path — anywhere on a docs page.
-This page already documents the example module:
+You don't have to: every module in the `cafl4ds` package gets its own page under *API reference* automatically
+(Zensical's `api-autonav`, configured in `zensical.toml`), rendered by mkdocstrings. Add a module, write its docstrings,
+rebuild.
+
+To embed a single object on any other page, use a mkdocstrings **identifier block** — three colons followed by the
+dotted import path:
 
 ```text
-::: cafl4ds.pipeline
+::: cafl4ds.pipeline.Pipeline
     options:
-      show_root_heading: true   # render a heading for the module/class
+      show_root_heading: true   # render a heading for the object
       show_source: true         # include a collapsible "source" view
-      docstring_style: google
 ```
 
-To document another module, add another block (e.g. `::: cafl4ds.cli`) on this page or any other, and list that page in
-the `nav:` of `mkdocs.yaml`.
+The shipped example module threads a starting message through an ordered list of transforms:
 
-The live reference for the shipped example module follows:
+```mermaid
+flowchart LR
+    M["message: str"] --> P["Pipeline.run()"]
+    P --> U["Upper"]
+    U --> R["Repeat(times)"]
+    R --> O["result: str"]
+```
 
-::: cafl4ds.pipeline
-    options:
-      show_root_heading: true
-      show_source: true
-      docstring_style: google
+Its reference lives on the [`pipeline`](api/cafl4ds/pipeline.md) page.
 
 ## If your API docs don't appear
 
-mkdocstrings has to *import* the module to introspect it, so a missing block usually means an import problem. Check
-that: the dotted path is correct (`cafl4ds.module`, not a file path); the package is installed in the docs environment
-(`uv sync` before `uv run poe docs`); and the module imports cleanly on its own. Build with `uv run poe docs --verbose`
-to see mkdocstrings' import errors. See the [mkdocstrings docs](https://mkdocstrings.github.io/python/) for the full
-option list.
+mkdocstrings has to *find* the module before it can document it, so a missing page or block usually means a lookup
+problem. Check that: the dotted path is correct (`cafl4ds.module`, not a file path); the module lives inside the
+`cafl4ds` package (only that package is auto-documented); and the file parses cleanly. For compiled or dynamically built
+objects Griffe falls back to importing them, so also make sure the docs environment is synced (`uv sync` before
+`uv run poe docs`). Build with `uv run poe docs --strict` to fail on mkdocstrings' import warnings. See the
+[mkdocstrings docs](https://mkdocstrings.github.io/python/) for the full option list.

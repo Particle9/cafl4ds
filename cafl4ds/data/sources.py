@@ -247,8 +247,8 @@ class ImagenetteSource(DataSource):
 class EuroSATSource(DataSource):
     """EuroSAT — Sentinel-2 satellite RGB, a phase-B domain deliberately *far* from ImageNet.
 
-    A far-from-pretraining phase-B vehicle for the JE forgetting study ([P0.6](../../docs/experiments/
-    phase0/P0.6.0.md)): where CIFAR shares ImageNet's natural-object-photo statistics (so continued SSL
+    A far-from-pretraining phase-B vehicle for the JE forgetting study (P0.6, ``docs/experiments/
+    phase0/P0.6/P0.6.0.md``): where CIFAR shares ImageNet's natural-object-photo statistics (so continued SSL
     training on it largely *reinforces* the task-A features rather than overwriting them), aerial
     land-cover imagery has low-level and semantic statistics unlike ImageNet objects — so phase-B
     training on it should respecialize the encoder *harder*, a stronger test of whether a

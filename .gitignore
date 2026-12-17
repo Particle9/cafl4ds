@@ -50,7 +50,7 @@ cover/
 *.py,cover
 nosetests.xml
 
-# ── Docs build & generated artifacts (mkdocs / pytest) ─────────────────
+# ── Docs build & generated artifacts (zensical / pytest) ─────────────────
 site/
 public/
 /site

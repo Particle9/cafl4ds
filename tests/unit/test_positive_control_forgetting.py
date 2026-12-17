@@ -4,7 +4,7 @@ The unit tests validate the forgetting *pieces* — BWT/FM known-answers (``test
 MAE recon path (``test_models.py``), the probes/CKA (``test_measurements.py``) — but the
 *behavioural wiring* of the forgetting harness (``scripts/positive_control_forgetting.py``) had no
 regression guard. ``test_positive_control.py`` covers the *collapse* harness; this is its forgetting
-analogue. The P0.3 code-validity audit (``docs/experiments/audits/P0.3.md`` §E) flagged that a future
+analogue. The P0.3 code-validity audit (``docs/experiments/phase0/P0.3/audit.md`` §E) flagged that a future
 edit silently mis-wiring an arm (a swapped ``replay`` slot, a broken paired seed, a mis-signed recon
 gap) would still pass CI.
 
@@ -24,7 +24,7 @@ HPU regime). The load-bearing invariants checked here:
 E4: the ``_guard_from_scratch_encoder`` footgun guard raises when a checkpoint-loading encoder would be
 silently kept under a from-scratch arm, and is inert otherwise.
 
-P0.6 audit (``docs/experiments/audits/P0.6.md`` §E1) adds the A1 ``_projector_gate`` guard the earlier pass
+P0.6 audit (``docs/experiments/phase0/P0.6/audit.md`` §E1) adds the A1 ``_projector_gate`` guard the earlier pass
 missed: the ``proj_{align,uniformity}_separates`` sign (``pc_rise > healthy_rise``, per reader), the
 ``rankme_proj_holds`` collapse-specificity precondition at the ``frac`` boundary, and the JE-only vehicle
 routing (a SimSiam arm carries the ``proj`` block and the gate surfaces it; an MAE arm carries neither).

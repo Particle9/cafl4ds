@@ -304,7 +304,7 @@ def test_attribution_verdict_and_the_weakest_claim_over_controls() -> None:
     assert adaptation.weakest_attribution(["STREAM-SPECIFIC", "STREAM-SPECIFIC"]) == "STREAM-SPECIFIC"
 
 
-# ---- P1.2 audit remediations (docs/experiments/audits/P1.2.md: A3, A5) ----
+# ---- P1.2 audit remediations (docs/experiments/phase1/P1.2/audit.md: A3, A5) ----
 
 
 def _draw_arms(
@@ -367,7 +367,10 @@ def test_bootstrap_delta_pairs_the_draws_across_the_two_arms() -> None:
 
 
 def _reference_draw_aware(arm: np.ndarray, ref: np.ndarray, lab: np.ndarray, n_boot: int, seed: int) -> np.ndarray:
-    """The audit's reference scheme (docs/experiments/phase1/artifacts/P1.2.1/draws.py, ``draw_aware``), verbatim."""
+    """The audit's reference scheme, verbatim.
+
+    Source: docs/experiments/phase1/P1.2/artifacts/P1.2.1/draws.py, ``draw_aware``.
+    """
     rng = np.random.default_rng(seed)
     d = arm.shape[1]
     classes = np.unique(lab)

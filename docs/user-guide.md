@@ -28,13 +28,15 @@ This is an executive summary of the collection of tools / concepts used in this 
 - Static type checking: [mypy](https://mypy-lang.org/)
 - Unit testing and coverage: [pytest](https://docs.pytest.org/) and
     [coverage](https://coverage.readthedocs.io/en/latest/index.html)
-- Multi-version testing: [nox](https://nox.thea.codes/) across Python 3.10–3.13
+- Multi-version testing: [nox](https://nox.thea.codes/) across Python 3.11–3.13
 - Dependency hygiene: [deptry](https://github.com/fpgmaas/deptry) (unused / missing / misplaced deps)
 - Security: secret scanning with [gitleaks](https://github.com/gitleaks/gitleaks), `uv audit` for dependency
-    vulnerabilities, and [zizmor](https://docs.zizmor.sh/) for GitHub Actions
+    vulnerabilities, and [zizmor](https://docs.zizmor.sh/) for GitHub Actions (see
+    [Security](https://aidotse.github.io/pymaxq/security/))
 - Dependency updates: [Renovate](https://docs.renovatebot.com/) (`renovate.json`)
-- Documentation: [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/) with API docs via
-    [mkdocstrings](https://mkdocstrings.github.io/)
+- Documentation: [Zensical](https://zensical.org) with API docs via [mkdocstrings](https://mkdocstrings.github.io/);
+    re-brand by replacing `docs/assets/logo.svg` (logo + favicon) and the colour/font tokens in
+    `docs/stylesheets/site.css`
 - Gated commits: [pre-commit](https://pre-commit.com/)
 - Versioning: [Conventional Commits](https://www.conventionalcommits.org/) driven by
     [commitizen](https://commitizen-tools.github.io/commitizen/), applied to
@@ -235,3 +237,25 @@ Configure these under **Settings** for your project:
     badge uses GitLab's native, repo-hosted `.../badges/<branch>/coverage.svg` (fed by the `run-tests` job's `coverage:`
     regex) instead of a Pages-hosted SVG. To surface the Pages-hosted test/coverage reports publicly anyway, enable
     **Settings → Deploy → Pages → make the Pages site public**.
+
+## Updating from the template
+
+Pull in template improvements with `copier update --trust` from a clean working tree. By default it moves to the latest
+released template tag. Review the diff, then run `uv sync` so the lockfile picks up any dependency changes.
+
+### Upgrading to 0.4 (Zensical docs)
+
+Template 0.4 replaces Material for MkDocs, which reaches end of life in 2027, with [Zensical](https://zensical.org).
+`copier update` makes most of the switch for you: it deletes `mkdocs.yaml` and `docs/javascripts/mathjax.js`, adds
+`zensical.toml`, `overrides/` and `docs/{assets,fonts,stylesheets}/`, and updates `pyproject.toml`. Four things need
+your attention:
+
+- **Port your `mkdocs.yaml` customizations by hand.** The update deletes the file without a conflict or warning, and a
+    strict docs build still passes. Any nav entries, plugins or Markdown extensions you added are dropped. Recover them
+    from git with `git show HEAD:mkdocs.yaml` (before committing the update, or with the pre-update commit's hash
+    afterwards) and re-add them to `zensical.toml`.
+- **Python 3.11 is now the minimum.** The docs toolchain (`zensical`, `mkdocstrings`, `mkdocstrings-python`) requires
+    Python 3.11 or newer, and Python 3.10 reached end of life in October 2026. `requires-python`, ruff's
+    `target-version` and the nox matrix move to 3.11–3.13.
+- **Re-lock:** run `uv sync`, then `uv run poe docs --strict` to check that the site builds.
+- **Replace the placeholder logo:** swap in your own `docs/assets/logo.svg`, which also serves as the favicon.

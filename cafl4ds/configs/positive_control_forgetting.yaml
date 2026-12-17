@@ -4,7 +4,7 @@
 # (era B). Two arms train phase A identically, then differ only by a phase-B REPLAY toggle:
 #   * PC (forgets)  = phase B trains on task B ONLY -> task-A probe craters (BWT << 0, FM high).
 #   * healthy (holds) = phase B replays A (trains on A u B) -> task-A holds (BWT ~ 0).
-# The gate is the CONTRAST between the two arms' forgetting; see docs/experiments/phase0/P0.3.0.md.
+# The gate is the CONTRAST between the two arms' forgetting; see docs/experiments/phase0/P0.3/P0.3.0.md.
 #
 # P0.3.0 finding: toy MAE (CPU, tiny ViT, img32) under a kNN/linear probe barely learns task A,
 # so there is nothing to forget. The fair regime ESCALATES the MAE on the Gaudi HPU (bigger ViT,

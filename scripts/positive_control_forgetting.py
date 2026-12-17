@@ -1152,7 +1152,7 @@ def main(config: DictConfig) -> None:
 
     # P0.3.7 savings guard (SSL/MAE only): once a fire exists, is it *genuine* loss or *apparent*
     # (recoverable) interference? Relearn task A from scratch / PC-post-forget / healthy-post-B and
-    # compare rates. Runs last (mutates the arm encoders). See docs/experiments/phase0/P0.3.7.md.
+    # compare rates. Runs last (mutates the arm encoders). See docs/experiments/phase0/P0.3/P0.3.7.md.
     savings_steps = int(config.get("savings_steps", 0))
     if savings_steps and not supervised:
         device = torch.device(config.device)

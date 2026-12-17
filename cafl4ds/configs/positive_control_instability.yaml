@@ -6,7 +6,7 @@
 #   * PC      = a pathological LR -> loss runs to non-finite; grad norm blows up (FIRES).
 # Warmup is OFF and grad-clip is OFF on BOTH arms so (a) LR is the sole difference and (b) clipping
 # (the standard mitigation) cannot mask the blow-up. The gate is the CONTRAST between the two arms'
-# grad-norm traces + the divergence event; see docs/experiments/phase0/P0.4.0.md.
+# grad-norm traces + the divergence event; see docs/experiments/phase0/P0.4/P0.4.0.md.
 #
 # Why MAE: divergence needs an UNBOUNDED loss — MAE's per-patch MSE can blow up to inf/NaN, whereas
 # SimSiam's bounded negative-cosine loss COLLAPSES (not diverges), so SimSiam is the P0.2 vehicle and

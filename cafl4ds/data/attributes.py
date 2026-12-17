@@ -420,7 +420,7 @@ class BDD100KSource(AttributeSource):
         if not images_dir.is_dir():
             raise FileNotFoundError(
                 f"BDD100K images not found at {images_dir}. Download the 100k images and arrange them "
-                "under <bdd_root>/images/100k/<split>/ (see docs/experiments/phase1/P1.0.2.md)."
+                "under <bdd_root>/images/100k/<split>/ (see docs/experiments/phase1/P1.0/P1.0.2.md)."
             )
         if not labels_file.is_file():
             raise FileNotFoundError(

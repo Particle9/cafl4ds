@@ -25,7 +25,7 @@ Example::
     uv run python scripts/read_forgetting_lenses.py
     # B1's out-of-sample read alone, added to an existing report (no saved states needed):
     uv run python scripts/read_forgetting_lenses.py \
-        from_report=docs/experiments/phase1/artifacts/P1.1.3/forgetting_lenses.json
+        from_report=docs/experiments/phase1/P1.1/artifacts/P1.1.3/forgetting_lenses.json
 """
 
 import importlib.util

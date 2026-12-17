@@ -1,0 +1,21 @@
+/* cafl4ds additions on top of the template's site.css (kept separate so `copier update` merges cleanly). */
+
+/* Study sections in the left pane. site.css hides every level-1 section label on desktop, to drop the package label
+   api-autonav adds to the API tab. The phase tabs need those labels: they are the study titles ("P1.2 Adapt vs
+   frozen") grouping each study's Overview, substudies and Audit. Show them again everywhere but the API tab, styled as
+   group headings. */
+@media screen and (min-width: 76.25em) {
+  .md-nav--primary
+    .md-nav[data-md-level="1"]
+    > .md-nav__list
+    > .md-nav__item--section:not(:has(a[href*="api/cafl4ds"]))
+    > .md-nav__link {
+    display: flex;
+    color: var(--ink);
+    font-weight: 600;
+    pointer-events: none;
+  }
+  .md-nav--primary .md-nav[data-md-level="1"] > .md-nav__list > .md-nav__item--section:not(:has(a[href*="api/cafl4ds"])) {
+    margin-top: 16px;
+  }
+}
