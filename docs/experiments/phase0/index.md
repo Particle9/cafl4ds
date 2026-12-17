@@ -110,7 +110,9 @@ by design, not an oversight.
 
 Calibration is not operational readiness — this section is what Phase 1 must *carry*, not merely know. One general
 caveat: every threshold here is tuned at **toy scale**, so whether each reader's firing bar transfers to a real backbone
-and embedding dimension is a live Phase-1 question throughout.
+and embedding dimension is a live Phase-1 question throughout. A second, narrower caveat: Phase 0's Gaudi runs used a
+software image that was retired after P1.2 (Ubuntu 22.04, PyTorch 2.10). Re-run a Phase-0 number on the current image
+before comparing new work against it (see [Developing](../../developing.md#which-image-backs-which-results)).
 
 **The story, mode by mode.**
 

@@ -151,6 +151,12 @@ scale both need a pretrained ViT-B start, chosen in stages.
     on: the recipe, the start, the horizon, the data split. P1.1's readers were calibrated on a setup P1.2 then
     replaced, and had to be rebuilt (P1.1.4). Before a study leans on an earlier result, check that its setup still
     matches. If it does not, re-run the result on the current setup, or carry it as provisional and say so.
+- **The software stack is part of the setup, and it changed after P1.2.** Every Gaudi run through P1.2 used the Ubuntu
+    22.04 image (PyTorch 2.10). From P1.3 on, runs use the Ubuntu 24.04 image (PyTorch 2.13); the old image is retired
+    and kept only for comparison work. The two give different numbers at the same seed and settings, so do not compare a
+    P1.3+ number directly against a P1.2 one (or an earlier one). Re-run the earlier number on the current image first.
+    The verdicts hold; the exact values belong to their image. Which image backs which results is listed in
+    [Developing](../../developing.md#which-image-backs-which-results).
 - **Judge degradation on the referee, not the canary.** The referee is the readout ladder, read per regime on held-out
     frames at every checkpoint. The in-drive canary is a cheap live alarm, too coarse to judge: on a past regime it can
     read a gain where the referee reads a loss (P1.1.4).

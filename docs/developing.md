@@ -19,7 +19,21 @@ This repo provides a Docker development environment for Gaudi HPUs: `docker/gaud
 ### 1. Build the image
 
 Follow the header comment in `docker/gaudi.env.Dockerfile`. The base image tag **must match the host driver version**
-(check with `hl-smi`). By default the image name is `gaudi-env-cafl4ds:latest`.
+(check with `hl-smi`). By default the image name is `gaudi-env-cafl4ds:latest`. Habana publishes its base images on
+Docker Hub as `intel/gaudi-pytorch-installer`; the older `vault.habana.ai` registry has been retired.
+
+#### Which image backs which results
+
+| Image | Dockerfile | Stack | Used for |
+| -- | -- | -- | -- |
+| `gaudi-env-cafl4ds:latest` (= `:ubuntu24.04`) | `docker/gaudi.env.Dockerfile` | Ubuntu 24.04, Python 3.12, Gaudi 1.24.2, PyTorch 2.13 | P1.3 onward |
+| `gaudi-env-cafl4ds:ubuntu22.04` (retired) | `docker/gaudi.env.ubuntu22.Dockerfile` | Ubuntu 22.04, Python 3.10, Gaudi 1.24.0, PyTorch 2.10 | Phase 0 through P1.2 |
+
+Gaudi numbers are not directly comparable across the two images: a change of PyTorch build and device arithmetic moves
+them, even at the same seed and settings. The Phase 0 through P1.2 docs and launchers name `gaudi-env-cafl4ds:latest`,
+which meant the Ubuntu 22.04 image at the time. To reproduce one of those numbers exactly, swap in
+`gaudi-env-cafl4ds:ubuntu22.04`. To compare new work against one, re-run it on the current image. The retired image's
+base can no longer be pulled, so the local `:ubuntu22.04` image is the only copy; keep it.
 
 ### 2. Check the hardware
 

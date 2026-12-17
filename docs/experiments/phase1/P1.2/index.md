@@ -5,7 +5,7 @@ Study-level summary of the P1.2 group, which has to earn the project the right t
 the MAE recipe diagnosis, [P1.2.4](P1.2.4-summary.md) attribution and widening, [P1.2.5](P1.2.5-summary.md) strong
 starts, the payoff curve and a wider task panel. The lightly pretrained start, planned as P1.2.3, is covered by P1.5's
 init sweep, and its MAE question by P1.3. Detail lives in the substudy distillates linked here and, one level down, in
-[`phase1/P1.2.{0,1,2,4,5}.md`](../index.md). The study was peer-reviewed in its [audit](audit.md).
+the detail docs beside it (`P1.2.{0,1,2,4,5}.md`). The study was peer-reviewed in its [audit](audit.md).
 
 ## The value proposition
 
@@ -105,6 +105,10 @@ px, on a fixed domain.
     pre-registered ablation over its longer, shifting horizon.
 - **Readers moved on.** Label-side reading of degradation on every P1.3 arm is [P1.1.4](../P1.1/P1.1.4-summary.md)'s;
     the label-free readers a deployment needs are P1.6's.
+- **The numbers are bound to their software image.** Every P1.2 run used the Gaudi image retired after P1.2 (Ubuntu
+    22.04, PyTorch 2.10). P1.3 runs on its successor, which gives different numbers at the same seed and settings. So
+    P1.2's verdicts carry forward, but its gains, floors and bands are not baselines to subtract from a P1.3 number:
+    re-run them on the current image first (see [Developing](../../../developing.md#which-image-backs-which-results)).
 
 ## The one-line takeaway
 
