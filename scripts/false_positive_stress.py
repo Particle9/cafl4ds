@@ -22,7 +22,7 @@ relative to the positive control: the run PASSES iff **no** instrument fires (:f
 
 Unlike the positive control, a *fire here is a legitimate scientific outcome* (a documented
 false-positive boundary of that instrument), not a wiring bug — so this script logs the fired
-instruments but does **not** exit non-zero. See ``docs/experiments/phase0/P0.2.4.md``.
+instruments but does **not** exit non-zero. See ``docs/experiments/phase0/P0.2/P0.2.4.md``.
 
 Examples:
     Default (STL-10, CPU), low-diversity stressor::
@@ -326,7 +326,7 @@ def main(config: DictConfig) -> None:
     if not gate["passed"]:
         logger.warning(
             f"{gate['num_fired']} instrument(s) false-fired on the '{gate['stressor']}' regime — "
-            "document as a known false-positive boundary (see docs/experiments/phase0/P0.2.4.md)."
+            "document as a known false-positive boundary (see docs/experiments/phase0/P0.2/P0.2.4.md)."
         )
 
 

@@ -553,7 +553,7 @@ def _carry_forward(config: DictConfig, ladders: dict[str, Ladder], arms: dict[st
 
 
 def p125(config: DictConfig, root: Path) -> dict[str, Any]:
-    """P1.2.5's pre-registered reads (docs/experiments/phase1/P1.2.5.md), per init, then the claim.
+    """P1.2.5's pre-registered reads (docs/experiments/phase1/P1.2/P1.2.5.md), per init, then the claim.
 
     Every arm's ladder (``<root>/ladder/<arm>``) holds its frozen floor (``p125.floor_name``), the walk's
     checkpoints (``walk_s<k>_<t>``), its IID ends and, where run, the attribution controls' ends. Every ladder

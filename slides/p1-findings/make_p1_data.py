@@ -6,8 +6,8 @@ The deck itself never runs Python: its ECharts charts read `window.DeckData` fro
 numbers change, and whenever the phase index or an audit changes: the status slide parses both.
 
 Each table cites its source. Everything is read from tracked files: the phase index and audits, the promoted run
-artifacts under docs/experiments/phase1/artifacts/ (including the P1.2 audit's re-reads: the layer-chosen floors and
-the attribution per layer, both with layers chosen by cross-fit on val, the student floor and the 40-label-draw
+artifacts under docs/experiments/phase1/P1.x/artifacts/ (including the P1.2 audit's re-reads: the layer-chosen floors
+and the attribution per layer, both with layers chosen by cross-fit on val, the student floor and the 40-label-draw
 fine-tunes), and, where a substudy doc's table is the record (P1.1.1, P1.2.1, P1.2.2, P1.2.4 linear gates), numbers
 transcribed from that doc. P1.2.4's protected-recipe fine-tunes at 40 label draws come from P1.2.4/layers.json.
 """
@@ -24,8 +24,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 OUT = Path(__file__).resolve().parent / "assets" / "data.js"
 EXP = ROOT / "docs/experiments"
-ART = EXP / "phase1/artifacts"
-P125 = ART / "P1.2.5"
+P125 = EXP / "phase1/P1.2/artifacts/P1.2.5"
 
 # The checkpoints of a P1.2.5 drive, as steps and as frames streamed (32 per step).
 STEPS = {"t00100": 100, "t00212": 212, "t00423": 423, "t00846": 846, "t01269": 1269, "end": 1692}
@@ -49,9 +48,16 @@ def write(name: str, rows: list[dict[str, Any]]) -> None:
     print(f"{name}: {len(rows)} rows")
 
 
+def art(rel: str) -> Path:
+    """A tracked artifact path, given as `<substudy ID>/...` (each study keeps its artifacts in its own folder)."""
+    sub = rel.split("/", 1)[0]
+    study = ".".join(sub.split(".")[:2])
+    return EXP / f"phase1/{study}/artifacts" / rel
+
+
 def load(rel: str) -> dict[str, Any]:
-    """A tracked JSON artifact, relative to docs/experiments/phase1/artifacts/."""
-    data: dict[str, Any] = json.loads((ART / rel).read_text())
+    """A tracked JSON artifact, given as `<substudy ID>/...` (see `art`)."""
+    data: dict[str, Any] = json.loads(art(rel).read_text())
     return data
 
 
@@ -104,7 +110,7 @@ def _title(cell: str) -> str:
 
 def _audit(study: str) -> dict[str, Any]:
     """An audit's state: none, open (findings pending, no disposition yet) or closed."""
-    p = EXP / f"audits/{study}.md"
+    p = EXP / f"phase1/{study}/audit.md"
     if not p.exists():
         return {"audit": "none", "pending": 0, "findings": 0}
     s = p.read_text()
@@ -120,7 +126,7 @@ def _audit(study: str) -> dict[str, Any]:
 def status() -> None:
     """One row per sub-study (or not-yet-split study) in the Phase 1 index, with its study's audit state.
 
-    Source: docs/experiments/phase1/index.md (Studies table) and docs/experiments/audits/P1.x.md.
+    Source: docs/experiments/phase1/index.md (Studies table) and docs/experiments/phase1/P1.x/audit.md.
     """
     rows = []
     for line in (EXP / "phase1/index.md").read_text().splitlines():
@@ -147,9 +153,9 @@ def status() -> None:
 def audit_p11() -> None:
     """The P1.1 audit's findings: group, title, the remediation work types it asks for, and whether it is worked.
 
-    Source: docs/experiments/audits/P1.1.md (lettered sections; `[tag]` remediation types; Conclusion lines).
+    Source: docs/experiments/phase1/P1.1/audit.md (lettered sections; `[tag]` remediation types; Conclusion lines).
     """
-    s = (EXP / "audits/P1.1.md").read_text()
+    s = (EXP / "phase1/P1.1/audit.md").read_text()
     groups = dict(re.findall(r"^## ([A-Z])\. (.+)$", s, flags=re.M))
     blocks = re.split(r"^- \*\*(?=[A-Z]\d+ — )", s, flags=re.M)[1:]
     rows = []

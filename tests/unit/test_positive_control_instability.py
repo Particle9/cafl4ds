@@ -3,7 +3,7 @@
 The shared streaming-loop machinery — the pre-clip grad-norm capture and the divergence stop — is
 already guarded by ``test_loop.py`` (a real pathological-LR run). But the *gate arithmetic* that turns
 a per-step trace into the two-sided divergence verdict had **no** regression guard, which the P0.4
-code-validity audit (``docs/experiments/audits/P0.4.md`` §E, E1) flagged: a future mis-wire (a wrong
+code-validity audit (``docs/experiments/phase0/P0.4/audit.md`` §E, E1) flagged: a future mis-wire (a wrong
 window, a broken ``min``-over-firing-arms selection, a sign error in the lead time) would still pass
 CI. These drive the pure reductions on hand-built synthetic traces — **no** harness run — so each
 load-bearing property is asserted directly:

@@ -9,7 +9,7 @@
 #               then either RECOVERS to the pre-burst band (transient) or RUNS AWAY (divergence).
 #   * control = base throughout (no burst)         -> grad norm stays IN-BAND (QUIET).
 # The gate is the WITHIN-ARM change-point contrast (burst peak / pre-burst base peak) firing on the
-# shock arm and staying flat on the control arm; see docs/experiments/phase0/P0.4.1.md.
+# shock arm and staying flat on the control arm; see docs/experiments/phase0/P0.4/P0.4.1.md.
 #
 # Why this is a distinct axis (not another P0.4.0 knob): a surprising batch drives a large loss ->
 # large gradient -> a grad-norm SPIKE, but one the model typically ABSORBS (transient, recoverable)

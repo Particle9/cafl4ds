@@ -5,7 +5,7 @@ site_url: "https://aidotse.github.io/cafl4ds/"
 repo_url: "https://github.com/aidotse/cafl4ds"
 site_dir: public
 not_in_nav: |
-  /experiments/*/artifacts/**
+  /experiments/*/*/artifacts/**
 
 plugins:
   - search
@@ -20,130 +20,174 @@ plugins:
 # docs/getting-started.md as its Getting Started and additionally surfaces user-guide.md under a
 # "Generated Project Guide" nav entry (labelled to show it documents a generated project); see docs/developing.md.
 nav:
-  - Home: index.md
-  - Getting Started: user-guide.md
-  - Developing: developing.md
-  - Project Plan:
-      - project-plan/index.md
+  - Guide:
+      - Home: index.md
+      - Getting started: user-guide.md
+      - Developing: developing.md
+  - Project plan:
+      - Overview: project-plan/index.md
       - Novelty & positioning: project-plan/novelty.md
       - Building blocks: project-plan/building-blocks.md
       - Experiments (baselines, phases, matrix): project-plan/experiments.md
       - Metrics (signals, control, eval): project-plan/metrics.md
       - Reading list: project-plan/reading-list.md
       - Risks & gates: project-plan/risks.md
-
-  - Latest Results:
-      - experiments/latest-results/index.md
-      - P0.1.0: experiments/latest-results/P0.1.0.md
-      - P0.2: experiments/latest-results/P0.2.md
-      - P0.2.0: experiments/latest-results/P0.2.0.md
-      - P0.2.1: experiments/latest-results/P0.2.1.md
-      - P0.2.2: experiments/latest-results/P0.2.2.md
-      - P0.2.3: experiments/latest-results/P0.2.3.md
-      - P0.2.4: experiments/latest-results/P0.2.4.md
-      - P0.2.5: experiments/latest-results/P0.2.5.md
-      - P0.3: experiments/latest-results/P0.3.md
-      - P0.3.0: experiments/latest-results/P0.3.0.md
-      - P0.3.1: experiments/latest-results/P0.3.1.md
-      - P0.3.2: experiments/latest-results/P0.3.2.md
-      - P0.3.3: experiments/latest-results/P0.3.3.md
-      - P0.3.4: experiments/latest-results/P0.3.4.md
-      - P0.3.5: experiments/latest-results/P0.3.5.md
-      - P0.3.6: experiments/latest-results/P0.3.6.md
-      - P0.3.7: experiments/latest-results/P0.3.7.md
-      - P0.3.8: experiments/latest-results/P0.3.8.md
-      - P0.3.9: experiments/latest-results/P0.3.9.md
-      - P0.3.10: experiments/latest-results/P0.3.10.md
-      - P0.4: experiments/latest-results/P0.4.md
-      - P0.4.0: experiments/latest-results/P0.4.0.md
-      - P0.4.1: experiments/latest-results/P0.4.1.md
-      - P0.5: experiments/latest-results/P0.5.md
-      - P0.5.0: experiments/latest-results/P0.5.0.md
-      - P0.5.1: experiments/latest-results/P0.5.1.md
-      - P0.5.2: experiments/latest-results/P0.5.2.md
-      - P0.5.3: experiments/latest-results/P0.5.3.md
-      - P0.6: experiments/latest-results/P0.6.md
-      - P0.6.0: experiments/latest-results/P0.6.0.md
-      - P0.6.1: experiments/latest-results/P0.6.1.md
-      - P1.0: experiments/latest-results/P1.0.md
-      - P1.0.0: experiments/latest-results/P1.0.0.md
-      - P1.0.1: experiments/latest-results/P1.0.1.md
-      - P1.0.2: experiments/latest-results/P1.0.2.md
-      - P1.1: experiments/latest-results/P1.1.md
-      - P1.1.0: experiments/latest-results/P1.1.0.md
-      - P1.1.1: experiments/latest-results/P1.1.1.md
-      - P1.1.2: experiments/latest-results/P1.1.2.md
-      - P1.1.3: experiments/latest-results/P1.1.3.md
-      - P1.1.4: experiments/latest-results/P1.1.4.md
-      - P1.2: experiments/latest-results/P1.2.md
-      - P1.2.0: experiments/latest-results/P1.2.0.md
-      - P1.2.1: experiments/latest-results/P1.2.1.md
-      - P1.2.2: experiments/latest-results/P1.2.2.md
-      - P1.2.4: experiments/latest-results/P1.2.4.md
-      - P1.2.5: experiments/latest-results/P1.2.5.md
-
   - Phase 0:
-      - experiments/phase0/index.md
-      - P0.1.0 Instrument (streaming loop): experiments/phase0/P0.1.0.md
-      - P0.2.0 Positive control (collapse gate - first investigation): experiments/phase0/P0.2.0.md
-      - P0.2.1 Positive control (collapse gate - baseline): experiments/phase0/P0.2.1.md
-      - P0.2.2 Positive control (collapse gate - full metric suite): experiments/phase0/P0.2.2.md
-      - P0.2.3 Positive control (collapse gate - redundancy vehicle): experiments/phase0/P0.2.3.md
-      - P0.2.4 Positive control (collapse gate - false-positive stress): experiments/phase0/P0.2.4.md
-      - P0.2.5 Positive control (collapse gate - partial-collapse dose-response): experiments/phase0/P0.2.5.md
-      - P0.3.0 Positive control (forgetting gate - making forgetting real): experiments/phase0/P0.3.0.md
-      - P0.3.1 Positive control (forgetting gate - operating point + drift verdict): experiments/phase0/P0.3.1.md
-      - P0.3.2 Positive control (forgetting gate - multi-seed robustness): experiments/phase0/P0.3.2.md
-      - P0.3.3 Positive control (forgetting gate - batch-size probe): experiments/phase0/P0.3.3.md
-      - P0.3.4 Positive control (forgetting gate - supervised upper-limit): experiments/phase0/P0.3.4.md
-      - P0.3.5 Positive control (forgetting gate - fire audit, genuine/permanent): experiments/phase0/P0.3.5.md
-      - P0.3.6 Positive control (forgetting gate - SSL-MAE fire, label-free): experiments/phase0/P0.3.6.md
-      - P0.3.7 Positive control (forgetting gate - savings audit): experiments/phase0/P0.3.7.md
-      - P0.3.8 Positive control (forgetting gate - hard-disjoint vehicle): experiments/phase0/P0.3.8.md
-      - P0.3.9 Positive control (forgetting gate - well-depth de-confound): experiments/phase0/P0.3.9.md
-      - P0.3.10 Positive control (forgetting gate - far-domain MAE forgetting at a deep well): experiments/phase0/P0.3.10.md
-      - P0.4.0 Positive control (instability gate - LR-driven divergence): experiments/phase0/P0.4.0.md
-      - P0.4.1 Positive control (instability gate - data-driven surprise/shock): experiments/phase0/P0.4.1.md
-      - P0.5.0 Positive control (representation degradation - mask-ratio vehicle): experiments/phase0/P0.5.0.md
-      - P0.5.1 Positive control (representation degradation - over-powered-decoder lever): experiments/phase0/P0.5.1.md
-      - P0.5.2 Positive control (representation degradation - full-rank crater + MAE-native readers): experiments/phase0/P0.5.2.md
-      - P0.5.3 Positive control (representation-health gate - the quality-vs-lever test): experiments/phase0/P0.5.3.md
-      - P0.6.0 Positive control (forgetting gate - the joint-embedding forgetting vehicle): experiments/phase0/P0.6.0.md
-      - P0.6.1 Positive control (forgetting gate - the *past-data-free* drift reader on JE): experiments/phase0/P0.6.1.md
-
+      - Overview: experiments/phase0/index.md
+      - P0.1 Instrument and streaming loop:
+          - Overview: experiments/phase0/P0.1/index.md
+          - P0.1.0 The streaming loop:
+              - Summary: experiments/phase0/P0.1/P0.1.0-summary.md
+              - Details: experiments/phase0/P0.1/P0.1.0.md
+      - P0.2 Collapse gate:
+          - Overview: experiments/phase0/P0.2/index.md
+          - P0.2.0 First investigation:
+              - Summary: experiments/phase0/P0.2/P0.2.0-summary.md
+              - Details: experiments/phase0/P0.2/P0.2.0.md
+          - P0.2.1 Healthy baseline:
+              - Summary: experiments/phase0/P0.2/P0.2.1-summary.md
+              - Details: experiments/phase0/P0.2/P0.2.1.md
+          - P0.2.2 Full metric suite:
+              - Summary: experiments/phase0/P0.2/P0.2.2-summary.md
+              - Details: experiments/phase0/P0.2/P0.2.2.md
+          - P0.2.3 Redundancy vehicle:
+              - Summary: experiments/phase0/P0.2/P0.2.3-summary.md
+              - Details: experiments/phase0/P0.2/P0.2.3.md
+          - P0.2.4 False-positive stress:
+              - Summary: experiments/phase0/P0.2/P0.2.4-summary.md
+              - Details: experiments/phase0/P0.2/P0.2.4.md
+          - P0.2.5 Partial-collapse dose-response:
+              - Summary: experiments/phase0/P0.2/P0.2.5-summary.md
+              - Details: experiments/phase0/P0.2/P0.2.5.md
+          - Audit: experiments/phase0/P0.2/audit.md
+      - P0.3 Forgetting gate:
+          - Overview: experiments/phase0/P0.3/index.md
+          - P0.3.0 Making forgetting real:
+              - Summary: experiments/phase0/P0.3/P0.3.0-summary.md
+              - Details: experiments/phase0/P0.3/P0.3.0.md
+          - P0.3.1 Operating point and drift verdict:
+              - Summary: experiments/phase0/P0.3/P0.3.1-summary.md
+              - Details: experiments/phase0/P0.3/P0.3.1.md
+          - P0.3.2 Multi-seed robustness:
+              - Summary: experiments/phase0/P0.3/P0.3.2-summary.md
+              - Details: experiments/phase0/P0.3/P0.3.2.md
+          - P0.3.3 Batch-size probe:
+              - Summary: experiments/phase0/P0.3/P0.3.3-summary.md
+              - Details: experiments/phase0/P0.3/P0.3.3.md
+          - P0.3.4 Supervised upper limit:
+              - Summary: experiments/phase0/P0.3/P0.3.4-summary.md
+              - Details: experiments/phase0/P0.3/P0.3.4.md
+          - P0.3.5 Fire audit (genuine? permanent?):
+              - Summary: experiments/phase0/P0.3/P0.3.5-summary.md
+              - Details: experiments/phase0/P0.3/P0.3.5.md
+          - P0.3.6 SSL-MAE fire, label-free:
+              - Summary: experiments/phase0/P0.3/P0.3.6-summary.md
+              - Details: experiments/phase0/P0.3/P0.3.6.md
+          - P0.3.7 Savings audit:
+              - Summary: experiments/phase0/P0.3/P0.3.7-summary.md
+              - Details: experiments/phase0/P0.3/P0.3.7.md
+          - P0.3.8 Hard-disjoint vehicle:
+              - Summary: experiments/phase0/P0.3/P0.3.8-summary.md
+              - Details: experiments/phase0/P0.3/P0.3.8.md
+          - P0.3.9 Well-depth de-confound:
+              - Summary: experiments/phase0/P0.3/P0.3.9-summary.md
+              - Details: experiments/phase0/P0.3/P0.3.9.md
+          - P0.3.10 Far-domain MAE forgetting at a deep well:
+              - Summary: experiments/phase0/P0.3/P0.3.10-summary.md
+              - Details: experiments/phase0/P0.3/P0.3.10.md
+          - Audit: experiments/phase0/P0.3/audit.md
+      - P0.4 Instability gate:
+          - Overview: experiments/phase0/P0.4/index.md
+          - P0.4.0 LR-driven divergence:
+              - Summary: experiments/phase0/P0.4/P0.4.0-summary.md
+              - Details: experiments/phase0/P0.4/P0.4.0.md
+          - P0.4.1 Data-driven surprise and shock:
+              - Summary: experiments/phase0/P0.4/P0.4.1-summary.md
+              - Details: experiments/phase0/P0.4/P0.4.1.md
+          - Audit: experiments/phase0/P0.4/audit.md
+      - P0.5 Representation-health gate:
+          - Overview: experiments/phase0/P0.5/index.md
+          - P0.5.0 Mask-ratio vehicle:
+              - Summary: experiments/phase0/P0.5/P0.5.0-summary.md
+              - Details: experiments/phase0/P0.5/P0.5.0.md
+          - P0.5.1 Over-powered-decoder lever:
+              - Summary: experiments/phase0/P0.5/P0.5.1-summary.md
+              - Details: experiments/phase0/P0.5/P0.5.1.md
+          - P0.5.2 Full-rank crater and MAE-native readers:
+              - Summary: experiments/phase0/P0.5/P0.5.2-summary.md
+              - Details: experiments/phase0/P0.5/P0.5.2.md
+          - P0.5.3 Quality-vs-lever test:
+              - Summary: experiments/phase0/P0.5/P0.5.3-summary.md
+              - Details: experiments/phase0/P0.5/P0.5.3.md
+          - Audit: experiments/phase0/P0.5/audit.md
+      - P0.6 Forgetting gate on joint-embedding:
+          - Overview: experiments/phase0/P0.6/index.md
+          - P0.6.0 Joint-embedding forgetting vehicle:
+              - Summary: experiments/phase0/P0.6/P0.6.0-summary.md
+              - Details: experiments/phase0/P0.6/P0.6.0.md
+          - P0.6.1 Past-data-free drift reader:
+              - Summary: experiments/phase0/P0.6/P0.6.1-summary.md
+              - Details: experiments/phase0/P0.6/P0.6.1.md
+          - Audit: experiments/phase0/P0.6/audit.md
   - Phase 1:
-      - experiments/phase1/index.md
-      - P1.0.0 Open loop instrumentation (P0 integration): experiments/phase1/P1.0.0.md
-      - P1.0.1 Open loop instrumentation (same-seed vs. shared-iterator): experiments/phase1/P1.0.1.md
-      - P1.0.2 Open loop instrumentation (deployment prototype de-risker): experiments/phase1/P1.0.2.md
-      - P1.1.0 Reading degradation (healthy-movement null + canary probe power): experiments/phase1/P1.1.0.md
-      - P1.1.1 Reading degradation (reading protocol - degradation vs. benign reorganization): experiments/phase1/P1.1.1.md
-      - P1.1.2 Reading degradation (candidate label-free lenses - layer-wise CKA + intrinsic dimension): experiments/phase1/P1.1.2.md
-      - P1.1.3 Reading degradation (CKA drift deep dive - information loss vs benign adaptation): experiments/phase1/P1.1.3.md
-      - P1.1.4 Reading degradation (the reading foundation for P1.3's setup): experiments/phase1/P1.1.4.md
-      - P1.2.0 Adapt vs frozen (the readout ladder and the frozen floor): experiments/phase1/P1.2.0.md
-      - P1.2.1 Adapt vs frozen (the gate read - online adaptation over one long pass): experiments/phase1/P1.2.1.md
-      - P1.2.2 Adapt vs frozen (why adapting MAE loses - a recipe diagnosis): experiments/phase1/P1.2.2.md
-      - P1.2.4 Adapt vs frozen (attribution and widening of the gain): experiments/phase1/P1.2.4.md
-      - P1.2.5 Adapt vs frozen (strong starts - DINO-init, the payoff curve and a wider panel): experiments/phase1/P1.2.5.md
-      - P1.3.0 Stability-plasticity (orientation - how P1.3 measures, before it measures): experiments/phase1/P1.3.0.md
-      - P1.6 Health-monitor track (design notes): experiments/phase1/P1.6-design.md
-
-  - Audits:
-      - P0.2 (collapse mode): experiments/audits/P0.2.md
-      - P0.3 (forgetting mode): experiments/audits/P0.3.md
-      - P0.4 (instability mode): experiments/audits/P0.4.md
-      - P0.5 (representation degradation mode): experiments/audits/P0.5.md
-      - P0.6 (forgetting mode on JE): experiments/audits/P0.6.md
-      - P1.0 (open-loop harness engineering): experiments/audits/P1.0.md
-      - P1.1 (learning to read degradation): experiments/audits/P1.1.md
-
+      - Overview: experiments/phase1/index.md
+      - P1.0 Open-loop instrumentation:
+          - Overview: experiments/phase1/P1.0/index.md
+          - P1.0.0 P0 integration:
+              - Summary: experiments/phase1/P1.0/P1.0.0-summary.md
+              - Details: experiments/phase1/P1.0/P1.0.0.md
+          - P1.0.1 Same-seed vs shared-iterator:
+              - Summary: experiments/phase1/P1.0/P1.0.1-summary.md
+              - Details: experiments/phase1/P1.0/P1.0.1.md
+          - P1.0.2 Deployment-prototype de-risker:
+              - Summary: experiments/phase1/P1.0/P1.0.2-summary.md
+              - Details: experiments/phase1/P1.0/P1.0.2.md
+          - Audit: experiments/phase1/P1.0/audit.md
+      - P1.1 Reading degradation:
+          - Overview: experiments/phase1/P1.1/index.md
+          - P1.1.0 Healthy-movement null and canary power:
+              - Summary: experiments/phase1/P1.1/P1.1.0-summary.md
+              - Details: experiments/phase1/P1.1/P1.1.0.md
+          - P1.1.1 Reading protocol:
+              - Summary: experiments/phase1/P1.1/P1.1.1-summary.md
+              - Details: experiments/phase1/P1.1/P1.1.1.md
+          - P1.1.2 Candidate label-free lenses:
+              - Summary: experiments/phase1/P1.1/P1.1.2-summary.md
+              - Details: experiments/phase1/P1.1/P1.1.2.md
+          - P1.1.3 CKA drift deep dive:
+              - Summary: experiments/phase1/P1.1/P1.1.3-summary.md
+              - Details: experiments/phase1/P1.1/P1.1.3.md
+          - P1.1.4 Reading foundation for P1.3:
+              - Summary: experiments/phase1/P1.1/P1.1.4-summary.md
+              - Details: experiments/phase1/P1.1/P1.1.4.md
+          - Audit: experiments/phase1/P1.1/audit.md
+      - P1.2 Adapt vs frozen:
+          - Overview: experiments/phase1/P1.2/index.md
+          - P1.2.0 Readout ladder and frozen floor:
+              - Summary: experiments/phase1/P1.2/P1.2.0-summary.md
+              - Details: experiments/phase1/P1.2/P1.2.0.md
+          - P1.2.1 The gate read:
+              - Summary: experiments/phase1/P1.2/P1.2.1-summary.md
+              - Details: experiments/phase1/P1.2/P1.2.1.md
+          - P1.2.2 Why adapting MAE loses:
+              - Summary: experiments/phase1/P1.2/P1.2.2-summary.md
+              - Details: experiments/phase1/P1.2/P1.2.2.md
+          - P1.2.4 Attribution and widening of the gain:
+              - Summary: experiments/phase1/P1.2/P1.2.4-summary.md
+              - Details: experiments/phase1/P1.2/P1.2.4.md
+          - P1.2.5 Strong starts:
+              - Summary: experiments/phase1/P1.2/P1.2.5-summary.md
+              - Details: experiments/phase1/P1.2/P1.2.5.md
+          - Audit: experiments/phase1/P1.2/audit.md
+      - P1.3 Stability-plasticity:
+          - P1.3.0 Orientation: experiments/phase1/P1.3/P1.3.0.md
+      - P1.6 Health-monitor track:
+          - Design notes: experiments/phase1/P1.6/design.md
   - Slides:
-      - slides/index.md
+      - Overview: slides/index.md
       - Phase 0 findings: https://aidotse.github.io/cafl4ds/slides/p0-findings/
       - Phase 1 findings: https://aidotse.github.io/cafl4ds/slides/p1-findings/
-
-  - API Reference: reference.md
+  - API reference: reference.md
   - Tests: exported/pytest.html
   - Coverage: exported/coverage/index.html
 

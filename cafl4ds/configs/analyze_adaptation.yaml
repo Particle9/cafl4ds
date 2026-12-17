@@ -21,7 +21,7 @@ backbones: [je, mae]
 # p120: the reader output dirs under root (each with je/ and mae/ subdirs; B5 + random in je/)
 pools: [ladder, canary]
 
-# p121 — the pre-registered gate (docs/experiments/phase1/P1.2.1.md)
+# p121 — the pre-registered gate (docs/experiments/phase1/P1.2/P1.2.1.md)
 tasks: [scene, "presence_cell:traffic light"] # every task read and reported
 gate_tasks: [scene, "presence_cell:traffic light"] # co-primary (P1.2.0's extended screen)
 rungs: [knn, linear, ft10, ft100]
@@ -31,7 +31,7 @@ delta_floor: 0.02
 alpha: 0.05 # family-wise one-sided level over the gate tasks (Holm: the better task needs p <= 0.025)
 b5_name: b5 # the settled-head well: its encoder is the off-the-shelf B5, bit for bit
 
-# p124 — P1.2.4's attribution and floor reads (docs/experiments/phase1/P1.2.4.md); root is where the report lands
+# p124 — P1.2.4's attribution and floor reads (docs/experiments/phase1/P1.2/P1.2.4.md); root is where the report lands
 p124:
   rung: linear # JE's primary rung
   bdd_ladder: outputs/p121/ladder/je # B5 + the BDD IID drive's ends (iid_s<k>_end, n_iid_seeds of them)
@@ -42,7 +42,7 @@ p124:
   confirm_ladder: null # the confirmation's val ladder (walk_s<k>_end, n_seeds of them); null skips the floor test
   floors: {} # name -> ladder dir of each extra frozen floor (read as encoder <name>); B5 comes from bdd_ladder
 
-# p125 — P1.2.5's reads (docs/experiments/phase1/P1.2.5.md); root holds ladder/<arm> per init, each with its frozen
+# p125 — P1.2.5's reads (docs/experiments/phase1/P1.2/P1.2.5.md); root holds ladder/<arm> per init, each with its frozen
 # floor, walk_s<k>_<t> checkpoints, iid_s<k>_end and any attribution controls' <control>_s<k>_end. Uses n_seeds,
 # n_iid_seeds, gate_tasks, rungs, delta_floor and alpha above.
 p125:
@@ -58,7 +58,7 @@ p125:
   generic_ceiling: 0.01
   reference_floors: {} # name -> ladder dir of a frozen reference read beside (the supervised ViT-B: sup)
 
-# p125g — P1.2.5's Part G (docs/experiments/phase1/P1.2.5.md): the unprotected arms, read as p125 reads its arms, the
+# p125g — P1.2.5's Part G (docs/experiments/phase1/P1.2/P1.2.5.md): the unprotected arms, read as p125 reads its arms, the
 # recipe contrast against each one's protected twin, and the every-rung curve of the re-read confirmation drives. Uses
 # the p125 block (floor, primary rung, panel, attribution IID seeds). Set report=partG.json.
 p125g:
@@ -68,7 +68,7 @@ p125g:
   ft_dir: ladder_ft # the re-read confirmation drives (every rung at every checkpoint)
   ft_arms: [] # e.g. [dino_dino, dino_simsiam, mae_je]
 
-# p125f — P1.2.5's Part F (docs/experiments/phase1/P1.2.5.md; exploratory, no pass bar). root holds <ladder_dir>/<arm>.
+# p125f — P1.2.5's Part F (docs/experiments/phase1/P1.2/P1.2.5.md; exploratory, no pass bar). root holds <ladder_dir>/<arm>.
 # Writes <root>/<report> (set report=partF_<ladder_dir>.json so adaptation_report.json is kept).
 report: null # the report's file name under root; null -> adaptation_report.json (never replaced unless overwrite=true)
 p125f:

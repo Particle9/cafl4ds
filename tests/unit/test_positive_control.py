@@ -5,7 +5,7 @@ the predictor is bypassed, the stop-gradient detaches the target branch, the red
 term is dropped — but they explicitly **delegate** the *behavioural* contrast ("a
 forced-collapse run actually collapses relative to a healthy arm") to
 ``scripts/positive_control.py`` (see the note in ``test_ssl.py``). The P0.2 code-validity
-audit (``docs/experiments/audits/P0.2.md`` §E) flagged that this leaves the load-bearing
+audit (``docs/experiments/phase0/P0.2/audit.md`` §E) flagged that this leaves the load-bearing
 behaviour without a regression guard: a future edit that silently mis-wired an arm (both
 arms ``anti_collapse=True``, a swapped ``pc``/``healthy`` slot, or a "fixed" predictor that
 no longer collapses) would still pass CI.

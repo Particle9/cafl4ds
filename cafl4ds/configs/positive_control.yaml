@@ -67,7 +67,7 @@ stream:
 
 # The numeric pass criterion is the `gate` config group (default `point_collapse`, P0.2.1); the
 # redundancy-collapse vehicle (`ssl=barlow`) selects `gate=redundancy_collapse` (P0.2.3). See the
-# respective configs under `configs/gate/` and docs/experiments/phase0/P0.2.1.md, P0.2.3.md.
+# respective configs under `configs/gate/` and docs/experiments/phase0/P0.2/P0.2.1.md, P0.2.3.md.
 
 # Run logs: one JSONL per arm, plus a combined comparison, in the Hydra run dir.
 run_log: run_log.jsonl

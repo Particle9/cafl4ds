@@ -6,7 +6,7 @@
 # run in one session — a canonical-healthy REFERENCE (this base config) and an atypical-healthy TEST
 # (base + the selected `stressor.overrides`, applied to the test arm only). A false fire = the
 # atypical arm separates from the reference in the collapse direction past its bar; the run PASSES
-# iff NOTHING fires (the quiet side holds). See docs/experiments/phase0/P0.2.4.md.
+# iff NOTHING fires (the quiet side holds). See docs/experiments/phase0/P0.2/P0.2.4.md.
 #
 #   uv run python scripts/false_positive_stress.py stressor=low_diversity
 #   (stressors: low_diversity | heavy_aug | undertrained; probes off => cheap:

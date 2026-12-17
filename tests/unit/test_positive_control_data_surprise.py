@@ -2,7 +2,7 @@
 
 The P0.4.1 harness reuses the P0.4.0-instrumented ``StreamingLoop`` (guarded by ``test_loop.py``), but
 its *change-point reductions* — the paired splice, the cross-arm contrasts, and the two-sided gate —
-had no regression guard (audit ``docs/experiments/audits/P0.4.md`` §E, E1). These drive the pure
+had no regression guard (audit ``docs/experiments/phase0/P0.4/audit.md`` §E, E1). These drive the pure
 reductions on hand-built synthetic traces (no harness run) and assert:
 
 * ``_shock_sequence`` indexes the base steps **identically across arms** regardless of ``inject`` — only

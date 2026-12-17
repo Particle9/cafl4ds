@@ -51,7 +51,7 @@ from scripts.analyze_reading import _finite, _matrix, _settings, read_arm, skipp
 logger.remove()
 logger.add(sys.stdout, level="INFO")
 
-_ARTIFACTS = Path("docs/experiments/phase1/artifacts/P1.1.4")
+_ARTIFACTS = Path("docs/experiments/phase1/P1.1/artifacts/P1.1.4")
 
 
 def label_a(fired: dict[str, bool]) -> str:
