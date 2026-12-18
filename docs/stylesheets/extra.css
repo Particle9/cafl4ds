@@ -19,3 +19,29 @@
     margin-top: 16px;
   }
 }
+
+/* Tables span the full content column. site.css caps every text block, the table wrapper included, at the 72ch reading
+   measure. That suits prose, but squeezes wide tables (the phase indexes' Studies tables) into a narrow strip beside
+   empty space. Narrow tables are unaffected: they still shrink to fit their content. The `div` outranks the cap's
+   selector, whose `:is()` takes the specificity of its `details:not(...)` argument. */
+.md-typeset div.md-typeset__scrollwrap {
+  max-width: none;
+}
+
+/* Column balance for the phase indexes' Studies tables (the first table under the `Studies` / `Sub-studies` heading).
+   Under auto layout the long "What it does" cells set the column widths, and percentage widths are only hints. A fixed
+   layout applies the widths exactly: the ID gets what it needs, the title about a fifth, and the two text columns
+   split the remainder. On narrow screens the table keeps a minimum width and scrolls sideways instead of
+   crushing its columns. */
+.md-typeset :is(h2#studies, h2#sub-studies) ~ div.md-typeset__scrollwrap:not(:is(h2#studies, h2#sub-studies) ~ h2 ~ *)
+  .md-typeset__table { display: block; }
+.md-typeset :is(h2#studies, h2#sub-studies) ~ div.md-typeset__scrollwrap:not(:is(h2#studies, h2#sub-studies) ~ h2 ~ *)
+  table { display: table; width: 100%; min-width: 720px; table-layout: fixed; }
+.md-typeset :is(h2#studies, h2#sub-studies) ~ div.md-typeset__scrollwrap:not(:is(h2#studies, h2#sub-studies) ~ h2 ~ *)
+  table :is(td, th):nth-child(1) { width: 6.5em; }
+.md-typeset :is(h2#studies, h2#sub-studies) ~ div.md-typeset__scrollwrap:not(:is(h2#studies, h2#sub-studies) ~ h2 ~ *)
+  table :is(td, th):nth-child(2) { width: 19%; }
+.md-typeset :is(h2#studies, h2#sub-studies) ~ div.md-typeset__scrollwrap:not(:is(h2#studies, h2#sub-studies) ~ h2 ~ *)
+  table :is(td, th):nth-child(3) { width: 44%; }
+.md-typeset :is(h2#studies, h2#sub-studies) ~ div.md-typeset__scrollwrap:not(:is(h2#studies, h2#sub-studies) ~ h2 ~ *)
+  table :is(td, th):nth-child(4) { width: 30%; }
