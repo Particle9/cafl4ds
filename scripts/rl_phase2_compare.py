@@ -26,7 +26,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import time
+from collections.abc import Callable
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
@@ -39,7 +41,7 @@ from tensordict.nn import InteractionType, set_interaction_type
 from torchrl.envs.utils import step_mdp
 from torchrl.modules import ProbabilisticActor
 
-from cafl4ds.rl.cache import load_bdd_cache, make_synthetic_bdd_cache
+from cafl4ds.rl.cache import load_bdd_cache, load_cifar100_cache, make_synthetic_bdd_cache
 from cafl4ds.rl.checkpoint import load_vit_tiny_mae
 from cafl4ds.rl.env import ContinualMAEEnv, EpisodeSummary
 from cafl4ds.rl.ppo import build_asymmetric_ppo, ppo_update_batch, save_ppo_checkpoint
@@ -51,7 +53,7 @@ from cafl4ds.rl.sac import (
     save_sac_checkpoint,
 )
 from cafl4ds.rl.step import ScalingMode
-from cafl4ds.rl.streams import ALL_REGIMES, StreamRegime
+from cafl4ds.rl.streams import ALL_REGIMES, StreamRegime, TargetAttr
 
 
 def _save_json(path: Path, payload: dict[str, Any]) -> None:
@@ -165,21 +167,89 @@ def run_constant_or_uniform_baseline(
     return env.last_episode_summary
 
 
+PolicyFn = Callable[[int, int, np.ndarray], float]
+
+
+def _make_cosine_policy(w_max: float, w_min: float = 0.05) -> PolicyFn:
+    def _policy(step_idx: int, total_steps: int, _obs: np.ndarray) -> float:
+        denom = max(1, total_steps - 1)
+        prog = min(1.0, max(0.0, step_idx / denom))
+        return float(w_min + 0.5 * (w_max - w_min) * (1.0 + math.cos(math.pi * prog)))
+
+    return _policy
+
+
+def _make_heuristic_v1_policy() -> PolicyFn:
+    def _policy(_step_idx: int, _total_steps: int, obs: np.ndarray) -> float:
+        z_rm, z_loss, _z_grad, _loss_to_init, grad_to_init, _prev_w = obs[-6:]
+        w_phase = 0.10 + 0.55 * float(np.clip(grad_to_init, 0.0, 1.2))
+        div_mult = float(np.clip(1.0 + 0.15 * float(z_rm), 0.5, 1.4))
+        loss_mult = 0.5 if float(z_loss) > 2.0 else 1.0
+        return float(np.clip(w_phase * div_mult * loss_mult, 0.0, 1.0))
+
+    return _policy
+
+
+def _extra_baseline_policies() -> list[tuple[str, PolicyFn]]:
+    return [
+        ("cosine_0.4", _make_cosine_policy(0.4, 0.05)),
+        ("cosine_0.6", _make_cosine_policy(0.6, 0.05)),
+        ("cosine_0.8", _make_cosine_policy(0.8, 0.05)),
+        ("cosine_1.0", _make_cosine_policy(1.0, 0.05)),
+        ("heuristic_v1", _make_heuristic_v1_policy()),
+    ]
+
+
+def run_policy_baseline(
+    env: ContinualMAEEnv,
+    policy_fn: PolicyFn,
+    regime: StreamRegime,
+    seed: int,
+    eval_holdout_size: int,
+) -> EpisodeSummary:
+    """Run one seeded deterministic episode under an open-loop or heuristic ``policy_fn``."""
+    env.configure_next_episode(regime=regime, seed=seed, torch_seed=seed, holdout_size=eval_holdout_size)
+    td = env.reset()
+    assert env._split is not None  # noqa: S101, SLF001
+    est_steps = max(1, math.ceil(len(env._split.train_indices) / env.mae_batch_size))  # noqa: SLF001
+    if env.max_steps is not None:
+        est_steps = min(est_steps, env.max_steps)
+
+    step_idx = 0
+    while True:
+        obs_np = td["observation"].detach().cpu().numpy()
+        w = float(policy_fn(step_idx, est_steps, obs_np))
+        td["action"] = torch.tensor([w], dtype=torch.float32, device=env.device)
+        step_out = env.step(td)
+        if bool(step_out["next", "done"].item()):
+            break
+        td = step_mdp(step_out)
+        step_idx += 1
+
+    assert env.last_episode_summary is not None  # noqa: S101
+    return env.last_episode_summary
+
+
 def evaluate_baseline_grid(
     env: ContinualMAEEnv,
     eval_seeds: list[int],
     eval_holdout_size: int,
     num_points: int,
     save_path: Path,
+    include_extra: bool = False,
+    resume: bool = False,
 ) -> dict[str, Any]:
-    """Evaluate ``w in linspace(0, 1, num_points)`` plus ``uniform`` on the seeded eval suite."""
-    grid: dict[str, Any] = {}
+    """Evaluate ``w in linspace(0, 1, num_points)``, ``uniform``, and optional cosine/heuristic baselines."""
+    grid: dict[str, Any] = json.loads(save_path.read_text(encoding="utf-8")) if (resume and save_path.is_file()) else {}
     specs: list[tuple[str, str, float | None]] = [
         (f"w={w:.1f}", "constant", float(w)) for w in np.linspace(0.0, 1.0, num_points)
     ]
     specs.append(("uniform", "uniform", None))
 
     for label, mode, const_w in specs:
+        if label in grid:
+            logger.info(f"  baseline[{label:12s}] (cached) R={grid[label]['mean_reward']:+.3f}")
+            continue
         t0 = time.perf_counter()
         runs: list[dict[str, Any]] = []
         for regime in ALL_REGIMES:
@@ -192,10 +262,32 @@ def evaluate_baseline_grid(
         grid[label] = stats
         _save_json(save_path, grid)
         logger.info(
-            f"  baseline[{label:7s}] R={stats['mean_reward']:+.3f} "
+            f"  baseline[{label:12s}] R={stats['mean_reward']:+.3f} "
             f"norm_dL={stats['mean_norm_delta_loss']:+.3f} acc={stats['mean_final_acc']:.3f} "
             f"min_RM={stats['mean_min_rankme']:.1f} ({time.perf_counter() - t0:.1f}s)"
         )
+
+    if include_extra:
+        for label, policy_fn in _extra_baseline_policies():
+            if label in grid:
+                logger.info(f"  baseline[{label:12s}] (cached) R={grid[label]['mean_reward']:+.3f}")
+                continue
+            t0 = time.perf_counter()
+            runs = []
+            for regime in ALL_REGIMES:
+                for s in eval_seeds:
+                    summary = run_policy_baseline(
+                        env, policy_fn=policy_fn, regime=regime, seed=s, eval_holdout_size=eval_holdout_size
+                    )
+                    runs.append(_summary_to_row(summary, s))
+            stats = _summarize_runs(runs)
+            grid[label] = stats
+            _save_json(save_path, grid)
+            logger.info(
+                f"  baseline[{label:12s}] R={stats['mean_reward']:+.3f} "
+                f"norm_dL={stats['mean_norm_delta_loss']:+.3f} acc={stats['mean_final_acc']:.3f} "
+                f"min_RM={stats['mean_min_rankme']:.1f} ({time.perf_counter() - t0:.1f}s)"
+            )
     return grid
 
 
@@ -444,10 +536,13 @@ def train_ppo(
 def parse_args() -> argparse.Namespace:
     """Parse CLI arguments."""
     parser = argparse.ArgumentParser(description="P7.1.1: 11-point baseline grid + SAC vs. PPO.")
+    parser.add_argument("--dataset", choices=("bdd100k", "cifar100"), default="bdd100k")
+    parser.add_argument("--cifar-root", type=Path, default=Path("/content/cifar100_data"))
     parser.add_argument("--cache-dir", type=Path, default=None)
     parser.add_argument("--val-cache-dir", type=Path, default=None, help="Optional untouched val cache for final eval.")
     parser.add_argument("--checkpoint", type=Path, default=None)
     parser.add_argument("--synthetic", action="store_true")
+    parser.add_argument("--include-extra-baselines", action="store_true", help="Also eval cosine_0.4..1.0 + heuristic.")
     parser.add_argument("--max-images", type=int, default=None, help="Cap train images (None = full cache).")
     parser.add_argument("--img-size", type=int, default=224)
     parser.add_argument("--batch-size", type=int, default=256)
@@ -460,6 +555,8 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--skip-threshold", type=float, default=0.01)
     parser.add_argument("--ridge-alpha", type=float, default=1.0)
+    parser.add_argument("--probe-type", choices=("ridge", "logistic"), default="ridge")
+    parser.add_argument("--probe-reg", type=float, default=0.5)
     parser.add_argument("--probe-reward-scale", type=float, default=10.0)
     parser.add_argument("--rankme-floor", type=float, default=11.0)
     parser.add_argument("--rankme-reward-scale", type=float, default=2.0)
@@ -498,6 +595,104 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+def _run_val_eval(
+    env: ContinualMAEEnv,
+    args: argparse.Namespace,
+    batch_size: int,
+    scaling_mode: ScalingMode,
+    model_device: torch.device,
+    rl_device: torch.device,
+    holdout_target_override: TargetAttr | None,
+    sac_bundle: SACBundle | None,
+) -> dict[str, Any]:
+    """Evaluate baselines (and optionally ``sac_best``) on the untouched val/test split."""
+    if args.dataset == "cifar100":
+        logger.info(f"Running untouched CIFAR-100 test-set eval from {args.cifar_root}...")
+        val_cache = load_cifar100_cache(args.cifar_root, split="test", download=True)
+    else:
+        assert args.val_cache_dir is not None  # noqa: S101
+        logger.info(f"Running untouched validation-set eval on {args.val_cache_dir}...")
+        val_cache = load_bdd_cache(args.val_cache_dir)
+    env.restore_base_weights()
+    val_env = ContinualMAEEnv(
+        mae=env.mae,
+        cache=val_cache,
+        base_lr=args.base_lr,
+        batch_size=batch_size,
+        holdout_size=args.eval_holdout_size,
+        window_size=args.window_size,
+        scaling_mode=scaling_mode,
+        skip_threshold=args.skip_threshold,
+        ridge_alpha=args.ridge_alpha,
+        probe_type=args.probe_type,
+        probe_reg=args.probe_reg,
+        probe_reward_scale=args.probe_reward_scale,
+        rankme_floor=args.rankme_floor,
+        rankme_reward_scale=args.rankme_reward_scale,
+        max_steps=args.max_steps,
+        model_device=model_device,
+        rl_device=rl_device,
+        amp_dtype=args.amp_dtype,
+        holdout_target_override=holdout_target_override,
+        seed=args.seed,
+    )
+    val_eval: dict[str, Any] = {}
+    if sac_bundle is not None:
+        val_eval["sac_best"] = evaluate_actor(val_env, sac_bundle.actor, args.eval_seeds, args.eval_holdout_size)
+        logger.info(
+            f"  [VAL sac_best] R={val_eval['sac_best']['mean_reward']:+.3f} "
+            f"acc={val_eval['sac_best']['mean_final_acc']:.3f} "
+            f"min_RM={val_eval['sac_best']['mean_min_rankme']:.1f} w={val_eval['sac_best']['mean_action']:.3f}"
+        )
+    for label, mode, cw in [
+        ("w=0.0", "constant", 0.0),
+        ("w=0.1", "constant", 0.1),
+        ("w=0.2", "constant", 0.2),
+        ("w=0.4", "constant", 0.4),
+        ("w=0.6", "constant", 0.6),
+        ("w=0.8", "constant", 0.8),
+        ("w=1.0", "constant", 1.0),
+        ("uniform", "uniform", None),
+    ]:
+        v_runs = [
+            _summary_to_row(
+                run_constant_or_uniform_baseline(
+                    val_env, mode=mode, const_w=cw, regime=reg, seed=s, eval_holdout_size=args.eval_holdout_size
+                ),
+                s,
+            )
+            for reg in ALL_REGIMES
+            for s in args.eval_seeds
+        ]
+        val_eval[label] = _summarize_runs(v_runs)
+        logger.info(
+            f"  [VAL {label:12s}] R={val_eval[label]['mean_reward']:+.3f} "
+            f"acc={val_eval[label]['mean_final_acc']:.3f} min_RM={val_eval[label]['mean_min_rankme']:.1f}"
+        )
+    if args.include_extra_baselines:
+        for label, policy_fn in _extra_baseline_policies():
+            v_runs = [
+                _summary_to_row(
+                    run_policy_baseline(
+                        val_env,
+                        policy_fn=policy_fn,
+                        regime=reg,
+                        seed=s,
+                        eval_holdout_size=args.eval_holdout_size,
+                    ),
+                    s,
+                )
+                for reg in ALL_REGIMES
+                for s in args.eval_seeds
+            ]
+            val_eval[label] = _summarize_runs(v_runs)
+            logger.info(
+                f"  [VAL {label:12s}] R={val_eval[label]['mean_reward']:+.3f} "
+                f"acc={val_eval[label]['mean_final_acc']:.3f} min_RM={val_eval[label]['mean_min_rankme']:.1f}"
+            )
+    return val_eval
+
+
 def main() -> None:
     """Run P7.1.1 baseline sweep and SAC / PPO training."""
     args = parse_args()
@@ -511,6 +706,7 @@ def main() -> None:
         f"model_device={model_device} amp_dtype={args.amp_dtype}"
     )
 
+    holdout_target_override: TargetAttr | None = "scene" if args.dataset == "cifar100" else None
     if args.synthetic:
         cache = make_synthetic_bdd_cache(num_images=384, img_size=32, seed=args.seed)
         batch_size = min(args.batch_size, 32)
@@ -530,9 +726,14 @@ def main() -> None:
             decoder_depth=1,
             decoder_heads=4,
         )
+    elif args.dataset == "cifar100":
+        cache = load_cifar100_cache(args.cifar_root, split="train", max_images=args.max_images, download=True)
+        batch_size = args.batch_size
+        holdout_size = args.holdout_size
+        mae, _ = load_vit_tiny_mae(checkpoint_path=args.checkpoint, img_size=args.img_size)
     else:
         if args.cache_dir is None:
-            raise ValueError("Pass --cache-dir (or --synthetic).")
+            raise ValueError("Pass --cache-dir (or --synthetic / --dataset cifar100).")
         cache = load_bdd_cache(args.cache_dir, max_images=args.max_images)
         batch_size = args.batch_size
         holdout_size = args.holdout_size
@@ -549,6 +750,8 @@ def main() -> None:
         scaling_mode=scaling_mode,
         skip_threshold=args.skip_threshold,
         ridge_alpha=args.ridge_alpha,
+        probe_type=args.probe_type,
+        probe_reg=args.probe_reg,
         probe_reward_scale=args.probe_reward_scale,
         rankme_floor=args.rankme_floor,
         rankme_reward_scale=args.rankme_reward_scale,
@@ -556,6 +759,7 @@ def main() -> None:
         model_device=model_device,
         rl_device=rl_device,
         amp_dtype=args.amp_dtype,
+        holdout_target_override=holdout_target_override,
         seed=args.seed,
     )
 
@@ -568,12 +772,9 @@ def main() -> None:
     else:
         results = {"config": config, "baselines": {}}
 
-    baseline_source = (
-        args.load_baselines if args.load_baselines is not None else (baselines_path if args.resume else None)
-    )
-    if baseline_source is not None and baseline_source.is_file():
-        baselines = json.loads(baseline_source.read_text(encoding="utf-8"))
-        logger.info(f"Loaded cached baselines from {baseline_source}")
+    if args.load_baselines is not None and args.load_baselines.is_file():
+        baselines = json.loads(args.load_baselines.read_text(encoding="utf-8"))
+        logger.info(f"Loaded cached baselines from {args.load_baselines}")
     else:
         logger.info(f"Running {args.baseline_points}-point constant-w grid + uniform on seeded eval suite...")
         baselines = evaluate_baseline_grid(
@@ -582,6 +783,8 @@ def main() -> None:
             eval_holdout_size=args.eval_holdout_size,
             num_points=args.baseline_points,
             save_path=baselines_path,
+            include_extra=args.include_extra_baselines,
+            resume=args.resume,
         )
 
     results["baselines"] = baselines
@@ -599,63 +802,22 @@ def main() -> None:
         torch.manual_seed(args.seed + 202)
         train_ppo(env, args, config, best_baseline_r, results, results_path)
 
-    # Optional final evaluation on untouched BDD100k val split (zero overlap with train cache).
-    if args.val_cache_dir is not None and sac_bundle is not None:
-        logger.info(f"Running untouched validation-set eval on {args.val_cache_dir}...")
-        val_cache = load_bdd_cache(args.val_cache_dir)
-        env.restore_base_weights()
-        val_env = ContinualMAEEnv(
-            mae=mae,
-            cache=val_cache,
-            base_lr=args.base_lr,
+    # Optional final evaluation on untouched val/test split (zero overlap with train cache).
+    run_val_eval = (not args.synthetic) and (
+        (args.val_cache_dir is not None and (sac_bundle is not None or args.algo == "baselines"))
+        or args.dataset == "cifar100"
+    )
+    if run_val_eval:
+        results["val_eval"] = _run_val_eval(
+            env=env,
+            args=args,
             batch_size=batch_size,
-            holdout_size=args.eval_holdout_size,
-            window_size=args.window_size,
             scaling_mode=scaling_mode,
-            skip_threshold=args.skip_threshold,
-            ridge_alpha=args.ridge_alpha,
-            probe_reward_scale=args.probe_reward_scale,
-            rankme_floor=args.rankme_floor,
-            rankme_reward_scale=args.rankme_reward_scale,
-            max_steps=args.max_steps,
             model_device=model_device,
             rl_device=rl_device,
-            amp_dtype=args.amp_dtype,
-            seed=args.seed,
+            holdout_target_override=holdout_target_override,
+            sac_bundle=sac_bundle,
         )
-        val_eval: dict[str, Any] = {}
-        val_eval["sac_best"] = evaluate_actor(val_env, sac_bundle.actor, args.eval_seeds, args.eval_holdout_size)
-        logger.info(
-            f"  [VAL sac_best] R={val_eval['sac_best']['mean_reward']:+.3f} "
-            f"acc={val_eval['sac_best']['mean_final_acc']:.3f} "
-            f"min_RM={val_eval['sac_best']['mean_min_rankme']:.1f} w={val_eval['sac_best']['mean_action']:.3f}"
-        )
-        for label, mode, cw in [
-            ("w=0.0", "constant", 0.0),
-            ("w=0.1", "constant", 0.1),
-            ("w=0.2", "constant", 0.2),
-            ("w=0.4", "constant", 0.4),
-            ("w=0.6", "constant", 0.6),
-            ("w=0.8", "constant", 0.8),
-            ("w=1.0", "constant", 1.0),
-            ("uniform", "uniform", None),
-        ]:
-            v_runs = [
-                _summary_to_row(
-                    run_constant_or_uniform_baseline(
-                        val_env, mode=mode, const_w=cw, regime=reg, seed=s, eval_holdout_size=args.eval_holdout_size
-                    ),
-                    s,
-                )
-                for reg in ALL_REGIMES
-                for s in args.eval_seeds
-            ]
-            val_eval[label] = _summarize_runs(v_runs)
-            logger.info(
-                f"  [VAL {label:8s}] R={val_eval[label]['mean_reward']:+.3f} "
-                f"acc={val_eval[label]['mean_final_acc']:.3f} min_RM={val_eval[label]['mean_min_rankme']:.1f}"
-            )
-        results["val_eval"] = val_eval
         _save_json(results_path, results)
 
     logger.info(f"Run complete! Results saved to {results_path}")

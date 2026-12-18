@@ -19,6 +19,7 @@ from dataclasses import dataclass
 
 import numpy as np
 import torch
+import torch.nn.functional as F  # noqa: N812 - conventional alias
 from tensordict import TensorDict, TensorDictBase
 from torchrl.data import Bounded, Composite, Unbounded
 from torchrl.envs import EnvBase
@@ -26,9 +27,9 @@ from torchrl.envs import EnvBase
 from cafl4ds import measurements
 from cafl4ds.rl.cache import BDDAttributeCache
 from cafl4ds.rl.online_stats import OnlineZScoreTracker
-from cafl4ds.rl.probes import HoldoutMetrics, evaluate_holdout
+from cafl4ds.rl.probes import HoldoutMetrics, ProbeType, evaluate_holdout
 from cafl4ds.rl.step import ScalingMode, apply_scaled_step, grad_l2_norm
-from cafl4ds.rl.streams import EpisodeSplit, StreamRegime, sample_episode_split
+from cafl4ds.rl.streams import EpisodeSplit, StreamRegime, TargetAttr, sample_episode_split
 from cafl4ds.ssl.mae import MAE
 
 
@@ -75,6 +76,8 @@ class ContinualMAEEnv(EnvBase):  # type: ignore[misc]
         scaling_mode: ScalingMode = "update_scale",
         skip_threshold: float = 0.05,
         ridge_alpha: float = 1.0,
+        probe_type: ProbeType = "ridge",
+        probe_reg: float = 0.5,
         probe_reward_scale: float = 10.0,
         rankme_floor: float = 11.0,
         rankme_reward_scale: float = 2.0,
@@ -85,6 +88,7 @@ class ContinualMAEEnv(EnvBase):  # type: ignore[misc]
         rl_device: torch.device | str = "cpu",
         use_bf16: bool = False,
         amp_dtype: str | None = None,
+        holdout_target_override: TargetAttr | None = None,
         seed: int = 0,
     ) -> None:
         """Build the continual-adaptation TorchRL environment.
@@ -99,6 +103,8 @@ class ContinualMAEEnv(EnvBase):  # type: ignore[misc]
             scaling_mode: Action application mode (default Option 2 ``"update_scale"``).
             skip_threshold: Skip ``optimizer.step()`` when ``w_t < skip_threshold``.
             ridge_alpha: L2 regularization strength for closed-form holdout Ridge probe.
+            probe_type: Holdout probe head (``"ridge"`` or ``"logistic"`` softmax cross-entropy).
+            probe_reg: L2 weight decay for ``probe_type="logistic"`` (default ``0.5``).
             probe_reward_scale: Multiplier on normalized probe loss delta (default ``10.0``).
             rankme_floor: Collapse-potential floor ``R_min`` (default ``11.0`` from P7.0.0).
             rankme_reward_scale: Multiplier on capped RankMe potential delta (default ``2.0``).
@@ -111,6 +117,8 @@ class ContinualMAEEnv(EnvBase):  # type: ignore[misc]
             use_bf16: Enable ``bf16`` autocast on CUDA for ViT-Tiny forward passes.
             amp_dtype: Explicit CUDA autocast precision (``"none"``, ``"bf16"``, or ``"fp16"``);
                 overrides ``use_bf16`` when set (uses ``GradScaler`` for ``"fp16"`` on T4).
+            holdout_target_override: Optional override for the global holdout probe attribute
+                (e.g., ``"scene"`` on CIFAR-100 for 20-superclass probes across all regimes).
             seed: Initial RNG seed.
         """
         self._rl_device = torch.device(rl_device)
@@ -118,6 +126,7 @@ class ContinualMAEEnv(EnvBase):  # type: ignore[misc]
         super().__init__(device=self._rl_device, batch_size=torch.Size([]))
 
         self.mae = mae.to(self._model_device)
+        self._target_img_size = int(round(self.mae.encoder.num_patches**0.5)) * self.mae.encoder.patch_size
         self._base_state = copy.deepcopy(self.mae.state_dict())
         self.cache = cache
         self.base_lr = float(base_lr)
@@ -126,12 +135,15 @@ class ContinualMAEEnv(EnvBase):  # type: ignore[misc]
         self.scaling_mode = scaling_mode
         self.skip_threshold = float(skip_threshold)
         self.ridge_alpha = float(ridge_alpha)
+        self.probe_type: ProbeType = probe_type
+        self.probe_reg = float(probe_reg)
         self.probe_reward_scale = float(probe_reward_scale)
         self.rankme_floor = float(rankme_floor)
         self.rankme_reward_scale = float(rankme_reward_scale)
         self.divergence_loss_cap = float(divergence_loss_cap)
         self.lr_random_range = lr_random_range
         self.max_steps = max_steps
+        self.holdout_target_override = holdout_target_override
         self.use_bf16 = bool(use_bf16)
         if amp_dtype is None:
             self._amp_torch_dtype: torch.dtype | None = torch.bfloat16 if use_bf16 else None
@@ -225,13 +237,25 @@ class ContinualMAEEnv(EnvBase):  # type: ignore[misc]
             return torch.amp.autocast(device_type="cuda", dtype=self._amp_torch_dtype)
         return torch.amp.autocast(device_type="cpu", enabled=False)
 
+    def _resize_if_needed(self, imgs: torch.Tensor) -> torch.Tensor:
+        if imgs.shape[-1] != self._target_img_size or imgs.shape[-2] != self._target_img_size:
+            return F.interpolate(
+                imgs,
+                size=(self._target_img_size, self._target_img_size),
+                mode="bilinear",
+                align_corners=False,
+            )
+        return imgs
+
     def _forward_backward_batch(self, batch_idx: np.ndarray) -> tuple[float, float, float]:
         """Run single-pass masked MAE forward+backward and return ``(batch_rankme, batch_loss, grad_norm)``."""
         assert self._optimizer is not None  # noqa: S101
         self.mae.train()
         self._optimizer.zero_grad(set_to_none=True)
 
-        batch_f = self.cache.images[batch_idx].to(self._model_device, non_blocking=True).float().div_(255.0)
+        batch_f = self._resize_if_needed(
+            self.cache.images[batch_idx].to(self._model_device, non_blocking=True).float().div_(255.0)
+        )
         # Always enable grad for the inner ViT-Tiny MAE even if the outer RL collector uses torch.no_grad().
         with torch.enable_grad():
             with self._autocast():
@@ -304,6 +328,7 @@ class ContinualMAEEnv(EnvBase):  # type: ignore[misc]
             regime=self._next_regime,
             holdout_size=ep_holdout_size,
             rng=split_rng,
+            holdout_target_override=self.holdout_target_override,
         )
         self._next_regime = None
         self._next_seed = None
@@ -321,8 +346,10 @@ class ContinualMAEEnv(EnvBase):  # type: ignore[misc]
         if not self._batch_slices:
             raise ValueError("Episode produced zero valid minibatches.")
 
-        # Pre-stage holdout images directly on model_device once per episode (~38 MB for N=256).
-        self._holdout_imgs = self.cache.images[self._split.holdout_indices].to(self._model_device).float().div_(255.0)
+        # Pre-stage holdout images directly on model_device once per episode (upsampling once if needed).
+        self._holdout_imgs = self._resize_if_needed(
+            self.cache.images[self._split.holdout_indices].to(self._model_device).float().div_(255.0)
+        )
         self._holdout_lbls = self._split.holdout_labels.to(self._model_device)
         if self._use_grad_scaler:
             self._scaler = torch.amp.GradScaler("cuda")
@@ -335,6 +362,8 @@ class ContinualMAEEnv(EnvBase):  # type: ignore[misc]
             ridge_alpha=self.ridge_alpha,
             eval_batch_size=self.mae_batch_size,
             amp_dtype=self._amp_torch_dtype,
+            probe_type=self.probe_type,
+            probe_reg=self.probe_reg,
         )
         self._prev_metrics = self._init_metrics
         self._prev_phi = rankme_collapse_potential(self._init_metrics.rankme, floor=self.rankme_floor)
@@ -421,6 +450,8 @@ class ContinualMAEEnv(EnvBase):  # type: ignore[misc]
             ridge_alpha=self.ridge_alpha,
             eval_batch_size=self.mae_batch_size,
             amp_dtype=self._amp_torch_dtype,
+            probe_type=self.probe_type,
+            probe_reg=self.probe_reg,
         )
 
         # Divergence / NaN guard: cap loss and cleanly terminate if high LR blows up weights or probe.

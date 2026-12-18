@@ -154,23 +154,28 @@ def sample_episode_split(
     holdout_size: int = 512,
     rng: np.random.Generator | None = None,
     min_per_class: int = 4,
+    holdout_target_override: TargetAttr | None = None,
 ) -> EpisodeSplit:
     """Sample a fresh episode split with a randomized holdout and ordered training stream.
 
     Args:
-        cache: Pre-resized BDD100k attribute cache.
+        cache: Pre-resized attribute cache (BDD100k or CIFAR-100).
         regime: Stream regime; if ``None``, samples uniformly from
             ``("iid", "weather_blocked", "timeofday_blocked")``.
         holdout_size: Target number of holdout images (default ``512``).
         rng: NumPy random generator for reproducibility.
         min_per_class: Minimum samples per target class in the holdout set.
+        holdout_target_override: Optional fixed holdout probe attribute (e.g., ``"scene"``
+            for global 20-superclass retention probes on CIFAR-100).
 
     Returns:
         :class:`EpisodeSplit` with disjoint ``train_indices`` and ``holdout_indices``.
     """
     gen = rng if rng is not None else np.random.default_rng()
     chosen_regime: StreamRegime = regime if regime is not None else ALL_REGIMES[int(gen.integers(0, len(ALL_REGIMES)))]
-    target_name = orthogonal_target(chosen_regime, gen)
+    target_name = (
+        holdout_target_override if holdout_target_override is not None else orthogonal_target(chosen_regime, gen)
+    )
     target_tensor, _ = cache.get_labels(target_name)
     target_np = target_tensor.numpy()
 

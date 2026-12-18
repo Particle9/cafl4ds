@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import io
 import json
+import pickle
 import tarfile
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
@@ -22,6 +23,7 @@ import numpy as np
 import torch
 from loguru import logger
 from PIL import Image
+from torchvision.datasets import CIFAR100
 
 _UNKNOWN_ATTRS = frozenset({"undefined", "", None})
 
@@ -353,4 +355,62 @@ def make_synthetic_bdd_cache(
         weather_names=weather_names,
         timeofday_names=timeofday_names,
         scene_names=scene_names,
+    )
+
+
+def load_cifar100_cache(
+    root: str | Path,
+    split: str = "train",
+    max_images: int | None = None,
+    download: bool = True,
+) -> BDDAttributeCache:
+    """Load CIFAR-100 into a compact native ``32x32`` ``uint8`` :class:`BDDAttributeCache`.
+
+    Maps CIFAR-100's two official semantic hierarchies cleanly onto the cache axes so all
+    existing class-blocked stream samplers work unmodified:
+
+    - ``weather``: 20 official CIFAR-100 coarse superclasses (coarse blocking, ~10 batches/block).
+    - ``timeofday``: 100 official CIFAR-100 fine classes (extreme single-class blocking, ~2 batches/block).
+    - ``scene``: 20 official CIFAR-100 coarse superclasses (global holdout Ridge probe target).
+
+    Keeping images at native ``32x32`` ``uint8`` uses only ~154 MB RAM for all 50,000 train
+    images (~31 MB for 10,000 test images); :class:`ContinualMAEEnv` and
+    :func:`evaluate_holdout` upsample on GPU to ``mae.encoder``'s patch grid size (e.g., ``224x224``).
+    """
+    is_train = split == "train"
+    if split not in ("train", "val", "test"):
+        raise ValueError(f"Unsupported CIFAR-100 split: {split!r} (expected 'train', 'val', or 'test').")
+
+    root_path = Path(root)
+    # Trigger torchvision's checksum-verified download/extract when requested.
+    CIFAR100(root=str(root_path), train=is_train, download=download)
+    base_dir = root_path / "cifar-100-python"
+    data_file = base_dir / ("train" if is_train else "test")
+    meta_file = base_dir / "meta"
+
+    with data_file.open("rb") as f:
+        entry = pickle.load(f, encoding="latin1")  # noqa: S301 - checksum-verified torchvision archive
+    with meta_file.open("rb") as f:
+        meta = pickle.load(f, encoding="latin1")  # noqa: S301 - checksum-verified torchvision archive
+
+    raw = np.asarray(entry["data"], dtype=np.uint8).reshape(-1, 3, 32, 32)
+    coarse = np.asarray(entry["coarse_labels"], dtype=np.int64)
+    fine = np.asarray(entry["fine_labels"], dtype=np.int64)
+    n = min(len(raw), max_images) if max_images is not None else len(raw)
+
+    coarse_names = {i: str(name) for i, name in enumerate(meta["coarse_label_names"])}
+    fine_names = {i: str(name) for i, name in enumerate(meta["fine_label_names"])}
+
+    logger.info(
+        f"Loaded CIFAR-100 {split} cache ({n} images @ 32x32, "
+        f"{len(coarse_names)} superclasses, {len(fine_names)} fine classes)"
+    )
+    return BDDAttributeCache(
+        images=torch.from_numpy(np.ascontiguousarray(raw[:n])),
+        weather=torch.from_numpy(coarse[:n].copy()),
+        timeofday=torch.from_numpy(fine[:n].copy()),
+        scene=torch.from_numpy(coarse[:n].copy()),
+        weather_names=coarse_names,
+        timeofday_names=fine_names,
+        scene_names=coarse_names,
     )

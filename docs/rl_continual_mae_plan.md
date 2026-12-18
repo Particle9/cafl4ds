@@ -1,242 +1,195 @@
 # Working Plan: RL-Controlled Continual Adaptation of ViT-Tiny MAE on BDD100k
 
-**Status:** Draft / Working Plan **Target Budget:** ~100 Google Colab compute units (L4 / T4)
+**Status:** Active — Phases 1–3 Complete (`P7.0.0`–`P7.2.1`); Phase 4 Planned to Decisively Beat Static & Cosine
+Baselines **Compute Spent / Remaining:** ~28 CU spent across Phases 1–3 (`160.97 CU` remaining; ~20–25 CU budgeted for
+Phase 4 on L4)
 
 ______________________________________________________________________
 
 ## 1. Objective & Problem Framing
 
-Train an RL policy (PPO) to regulate incoming minibatches during **continual self-supervised adaptation** of a
-pretrained **ViT-Tiny MAE** on a streaming pass through **BDD100k**.
+Train a **strictly holdout-free, deployable RL controller** to regulate incoming minibatches during **continual
+self-supervised adaptation** of a pretrained **ViT-Tiny MAE** (`MAE-Lite`, `mae_tiny_400e.pth.tar`) on streaming
+**BDD100k**.
 
-Rather than learning a finite-horizon learning-rate decay schedule, the base optimizer uses a **constant learning rate**
-to model ongoing adaptation to an open-ended data stream. At each incoming minibatch, the policy inspects live batch and
-model diagnostics and outputs a **loss-scaling factor $w_t \in [0, 1]$** to modulate how strongly the model updates on
-that batch.
-
-______________________________________________________________________
-
-## 2. Core Components
-
-### 2.1 Base Vision Model
-
-- **Architecture:** ViT-Tiny MAE (`embed_dim=192`, depth `12`, `3` attention heads, ~5.7M encoder params).
-- **Pretrained Checkpoint:** `MAE-Lite` (`wangsr126/MAE-Lite`, `mae_tiny_400e.pth.tar`, pretrained 400 epochs on
-    ImageNet-1k).
-- **Decoder Check (Phase 1 prerequisite):** Verify whether `mae_tiny_400e.pth.tar` includes pretrained decoder weights.
-    - If **yes**: load both encoder and decoder directly as the fixed episode-0 state $\theta_0$.
-    - If **no** (encoder-only): run a **one-time decoder warmup** (freeze encoder, train a lightweight MAE decoder on
-        BDD100k/ImageNet for a few epochs) and save that combined checkpoint as the fixed episode-0 state $\theta_0$.
-- **Precision & Speed:** `bf16` mixed precision (on L4) + 75% MAE patch masking (49 visible tokens per 224×224 image).
-
-### 2.2 Optimization & Continual-Stream Setup
-
-- **Learning Rate:** Fixed **constant LR** $\eta$ throughout every episode (chosen via a Phase 1 baseline sweep).
-- **Batch Size:** $B = 256$ ($\approx 275$ steps for a 70k-image pass). Since $B = 256 > D = 192$, single-batch RankMe
-    is not rank-capped.
-- **Handling $w_t \in [0, 1]$ with AdamW (Important Implementation Detail):**
-    - Standard AdamW is approximately scale-invariant to constant gradient rescaling because
-        $\hat{m}_t / \sqrt{\hat{v}_t}$ normalizes by gradient magnitude—and even when $w_t \approx 0$, calling
-        `optimizer.step()` still updates the moment buffers $(m_t, v_t)$.
-    - **Recommended update rule:**
-        1. Run forward + backward on the **unscaled** batch loss $\mathcal{L}_{\text{batch}, t}$ to compute
-            `unscaled_grad_norm`, `batch_loss`, and `batch_rankme` in a single pass.
-        1. Query the RL policy to sample $w_t \in [0, 1]$.
-        1. If $w_t < \tau_{\text{skip}}$ (e.g., $\tau_{\text{skip}} = 0.05$): **skip `optimizer.step()`** (zero gradients,
-            no moment contamination).
-        1. Otherwise: scale `.grad` tensors by $w_t$ (or scale the effective step
-            $\Delta \theta_t \leftarrow w_t \cdot \Delta \theta_t$) and apply the optimizer step. *(Note: scaling the
-            post-AdamW update $\Delta \theta$ or using SGD+momentum avoids AdamW's $v_t$ re-normalization from partially
-            undoing $w_t$; we should compare grad-scaling vs. update-scaling in Phase 2.)*
+Rather than relying on a fixed finite-horizon schedule (which cannot react to unexpected domain shifts, unknown stream
+lengths, mismatched learning rates, or noisy/redundant batches), the base optimizer uses a **constant base learning
+rate** and the controller inspects live online batch/model diagnostics to output a per-minibatch **update-scaling factor
+`w_t in [0, 1]`** (`lr_t = base_lr * w_t`, skipping `optimizer.step()` when `w_t < skip_threshold` so rejected batches
+never enter AdamW moment buffers).
 
 ______________________________________________________________________
 
-## 3. RL Environment Specification
+## 2. Empirical Scorecard: Phases 1–3 Completed (`P7.0.0`–`P7.2.1`)
 
-Each **episode** resets the ViT-Tiny MAE to $\theta_0$, samples a **fresh random holdout split**, and streams one pass
-through the remaining BDD100k training data.
-
-### 3.1 Action Space
-
-- **Action:** Continuous scalar $w_t \in [0, 1]$ (per-minibatch loss/update scale).
-- **Policy Distribution:** **Beta distribution** $\text{Beta}(\alpha_\phi(s_t), \beta_\phi(s_t))$ with
-    $\alpha, \beta \ge 1$ (via `softplus + 1.0`) for unimodal, bounded support on $(0, 1)$ without clipping bias or
-    log-prob distortion.
-    - *(Alternative: sigmoid-squashed Normal with Jacobian log-prob correction.)*
-
-### 3.2 Observation Space ($s_t$) — Lean, Scale-Invariant Z-Scores
-
-To keep the input dimension small (improving sample efficiency) and make the policy generalize across datasets with
-different inherent MAE loss scales and embedding spectra, **all online metrics are standardized via bias-corrected
-running EMAs with a clipped minimum standard deviation** (no raw levels, no log-ratios, no update-to-weight ratios):
-
-`z_t(v) = clip((v_t - mu_hat_t) / max(sigma_hat_t, sigma_min), -5, 5)`
-
-At each incoming minibatch `t`, form a lean feature vector `x_t` and feed a **fixed historical window**
-`[x_{t-H+1}, ..., x_t]` (e.g., `H = 8`):
-
-1. **`z_rankme`:** Online z-scored `RankMe(Z_batch)` on encoder embeddings (captures relative batch diversity & collapse
-    trends).
-1. **`z_loss`:** Online z-scored unscaled `L_batch` (directly encodes **relative batch surprise** in a single
-    scale-invariant scalar).
-1. **`z_grad_norm`:** Online z-scored unscaled gradient L2 norm, computed *before* applying `w_t`.
-1. **`prev_action`:** Previous scaling action `w_{t-1}` in `[0, 1]` (plus dimensionless `loss_to_init` and
-    `grad_to_init` phase ratios added in Phase 2).
-
-*Design notes:*
-
-- **Cold-start handling:** Use bias-corrected EMAs (initialized from the first batch) and a positive $\sigma_{\min}$
-    floor so $t \le 3$ does not divide by near-zero variance.
-- **Deployability (Asymmetric Actor-Critic option):** The **actor** never sees holdout metrics, so the trained policy
-    deploys on any unlabeled stream with zero holdout data. During RL training *only*, you may optionally pass holdout
-    metrics into the **critic** $V_\psi$ to reduce advantage variance, then discard the critic at deployment.
-- **Open-ended stream generalization:** Episode progress $t/T$ is omitted so the policy does not overfit to a fixed
-    episode length.
-
-### 3.3 Blended Stream Regimes & Orthogonal Holdout Evaluation
-
-Each episode samples one of three BDD100k stream regimes (e.g., equal 1/3 blend) with randomized block ordering, and
-pairs it with an **orthogonal holdout Ridge Regression (RR) target** so the reward measures general representation
-quality rather than overfitting to the active domain block:
-
-| Stream Regime | Stream Structure (Block Order Randomized Per Episode) | Orthogonal Holdout RR Target |
-| :- | :- | :- |
-| **i.i.d.** | Uniformly shuffled batches across BDD100k | Randomly sampled from `{timeofday, weather, scene}` |
-| **Weather-blocked** | Contiguous blocks by `weather` (e.g., clear, overcast, rainy, snowy, foggy) | `timeofday` (orthogonal to weather) |
-| **Time-of-day-blocked** | Contiguous blocks by `timeofday` (daytime, dawn/dusk, night) | `weather` (orthogonal to time-of-day) |
-
-- **Holdout Size & Sampling:** $N_{\text{holdout}} = 256\text{–}512$ images, **randomly resampled at each episode
-    reset** and **stratified on the episode's RR target** so all target classes appear in both probe-fit and probe-eval
-    splits.
-- **Frequency:** Evaluated **every minibatch** for exact 1-step credit assignment ($a_t \to r_t$).
-- **Fast GPU Metrics (est. ~30–50 ms total per step on L4 in `bf16`):**
-    1. Single no-grad forward pass over the $N_{\text{holdout}}$ images to extract frozen `[CLS]` (or mean-pooled)
-        embeddings $Z_h \in \mathbb{R}^{N_h \times 192}$ and holdout MAE loss.
-    1. **Holdout RankMe:** `torch.linalg.svdvals(Z_h)` → $\exp(H(p))$, where $p_i = \sigma_i / \sum_j \sigma_j$ (~1 ms).
-    1. **Fast Linear Probe:** Closed-form **Ridge Regression** on $Z_h$ predicting the episode's orthogonal target
-        attribute (2-fold or 50/50 probe-fit / probe-eval split; ~1 ms for a $192 \times 192$ linear solve).
-
-### 3.4 Reward Function
-
-- **Primary Signal (Continuous Delta):**
-    $r_t^{\text{probe}} = \mathcal{L}_{\text{probe}, t-1} - \mathcal{L}_{\text{probe}, t}$. Using continuous Ridge loss
-    (MSE or cross-entropy) rather than discrete top-1 accuracy avoids quantization noise after a single gradient step.
-- **Collapse Guard (Optional Penalty):**
-    $r_t^{\text{collapse}} = -\lambda_{\text{rank}} \cdot \max(0, R_{\min} - R_{\text{holdout}, t})$. Penalizes
-    representation collapse below a floor $R_{\min}$ without giving unbounded positive reward for inflating RankMe via
-    noisy updates.
-- **Total Step Reward:** $r_t = r_t^{\text{probe}} + r_t^{\text{collapse}}$ (standardized via running return
-    normalization inside PPO).
-- **Discount Factor:** High $\gamma \in [0.99, 0.995]$ and GAE $\lambda = 0.95$ so telescoping delta rewards do not
-    over-incentivize myopic front-loading at the expense of late-stream stability.
-
-### 3.5 Per-Step Execution Loop
-
-```text
-At episode reset:
-  - Reset ViT-Tiny MAE to theta_0 and reset online EMA trackers
-  - Sample stream regime (i.i.d. / weather-blocked / timeofday-blocked) & orthogonal RR target
-  - Sample stratified holdout set (N=256-512) and compute initial holdout_probe_loss_0
-
-For each incoming minibatch b_t:
-  1. Forward + backward on unscaled L_batch(b_t)
-  2. Compute raw batch_rankme, batch_loss, unscaled_grad_norm; update bias-corrected EMAs
-  3. Form lean z-score vector x_t = [z_rankme, z_loss, z_grad_norm, w_{t-1}] (clipped SD >= sigma_min)
-  4. Build actor state s_t = window([x_{t-H+1}, ..., x_t])
-  5. Policy samples w_t ~ Beta(alpha, beta)
-  6. If w_t >= tau_skip: scale grads/update by w_t and step optimizer; else zero grads
-  7. Evaluate holdout (N=256-512) on orthogonal RR target: holdout_probe_loss, holdout_rankme
-  8. Compute reward r_t from delta holdout_probe_loss (+ optional collapse guard)
-  9. Store (s_t, w_t, log_prob, r_t, done) in PPO rollout buffer
-```
+| Study | Setup | Key Outcome | Report |
+| :- | :- | :- | :- |
+| **P7.0.0** | Full 61k BDD100k 33-ep baseline sweep (`1e-5..1e-3`, L4, ~3.4 CU) | Confirmed continual MAE beats frozen `w=0` on all 3 orthogonal probes; revealed strong mid-episode overshooting and calibrated `R_min = 11.0`. | [P7.0.0.md](experiments/phase7/P7.0.0.md) |
+| **P7.1.0** | 15k slice (`58` steps), 240-ep PPO (`base_lr=3e-4`, T4, ~2.5 CU) | Diagnosed that fast z-score EMAs alone (`ema_beta=0.95`) erased adaptation-phase information, causing conservative throttling (`w=0.40`). | [P7.1.0.md](experiments/phase7/P7.1.0.md) |
+| **P7.1.1** | 15k slice, 11-pt static grid + SAC vs. PPO (`base_lr=1e-3`, T4, ~3.9 CU) | Added dimensionless phase ratios (`loss_to_init`, `grad_to_init`). **SAC beat PPO** (`+3.89` vs `+3.66`), beat matched static `w=0.4` by `+0.48`, beat entire grid on `timeofday_blocked`, and learned phase decay + shift re-awakening + 2x RankMe gating. `w=1.0` still won overall on 58 steps. | [P7.1.1.md](experiments/phase7/P7.1.1.md) |
+| **P7.2.0** | Full 61k (`240` steps), 180-ep SAC at 5x LR (`base_lr=5e-3`, `min_alpha=0.05`, L4, ~10.4 CU) | Produced clean `w=1.0` overshooting (`+3.953` vs `w=0.4`'s `+4.504`). **SAC beat every static baseline overall (`+4.505`)**, beat `w=0.5` by `+0.264`, beat entire grid on `timeofday_blocked` (`+4.507`), and **beat all static baselines zero-shot on untouched 8.8k val (`+3.984` vs `w=0.4`'s `+3.975`)**. | [P7.2.0.md](experiments/phase7/P7.2.0.md) |
+| **P7.2.1** | Full 61k controlled ablation (`min_alpha=0.003`, `alpha_init=0.1`) + clean untouched val (L4, ~7.9 CU) | Lowering `min_alpha` unlocked wide actions (`w in [0.02, 0.99]`), matched probe gain (`+5.38` vs `+5.39`), and won `timeofday_blocked` val (`+4.09`), **but scored lower overall (`+4.211` train / `+3.811` val)** due to noisy Q-overfitting (bang-bang `0.99/0.05` oscillations and inverted `z_rankme`, dropping final RankMe `6.15 -> 4.58`). | [P7.2.1.md](experiments/phase7/P7.2.1.md) |
 
 ______________________________________________________________________
 
-## 4. RL Agent & Training Configuration
+## 3. Honest Diagnosis: Why RL Does Not Yet Decisively Dominate Static & Open-Loop Baselines
 
-- **Algorithm:** PPO (clipped surrogate objective, entropy bonus to prevent premature collapse to $w_t \equiv 0$ or
-    $w_t \equiv 1$).
-    - *Fallback:* If PPO sample efficiency is too slow on full episodes, swap in **SAC** (off-policy replay buffer) using
-        the exact same Gym/Gymnasium environment interface.
-- **Policy / Value Architecture:** Lightweight 2-layer MLP (64–128 hidden units, LayerNorm + Tanh/SiLU) over the
-    flattened window (or 1D Conv / GRU over the $H$-step history).
-- **Parallelism:** ViT-Tiny uses ~1–2 GB VRAM at $B=256$; on a 24 GB L4, we can run **2–4 parallel environments**
-    (sharing the in-RAM pre-resized dataset) to speed up PPO rollouts and stabilize gradients.
+While `P7.2.0` beat every static constant and `uniform` on both full 61k train (`+4.505` vs `+4.504`) and zero-shot
+untouched 8.8k val (`+3.984` vs `+3.975`), the margin over the tuned static oracle `w=0.4` is razor-thin (`+0.001` to
+`+0.009`), and an **open-loop cosine decay schedule** could plausibly beat both on a single clean pass. Four concrete
+bottlenecks explain why:
 
-______________________________________________________________________
-
-## 5. Colab Compute Budget & Execution Plan (~100 Credits)
-
-### Data Engineering Prerequisite (Critical for Colab)
-
-- **Pre-resize BDD100k once (on CPU)** from 1280×720 to `224×224` and pack into a single archive (`.tar` / `.npy` /
-    WebDataset) on Google Drive (~1.5–2 GB).
-- At Colab session start, copy and extract to **local SSD (`/content/`)** (or preload into High-RAM as uint8 tensors).
-    Never decode 720p JPEGs from Google Drive inside the RL loop.
-
-### Estimated Episode Cost (L4, `bf16`, ViT-Tiny)
-
-- 275 training steps: **~5–10s**
-- 275 every-batch holdout evals ($N_h = 256\text{–}512$): **~8–12s**
-- **Total:** **~15–22 seconds/episode** (~160–240 episodes/hour; ~4–5 credits/hr on L4).
-
-### Phased Rollout
-
-| Phase | Budget | Goal & Exit Criteria |
-| :- | :- | :- |
-| **Phase 1: Data & Baselines** | ~5–10 credits (CPU / T4) | Pre-resize BDD100k; verify `MAE-Lite` ViT-Tiny checkpoint (+ decoder warmup if needed); sweep constant LRs ($w_t \equiv 1$) + random $w_t$ baseline. **Gate:** Confirm holdout Ridge probe loss measurably improves over 1 pass and is sensitive to LR / batch quality. |
-| **Phase 2: Fast RL Prototype** | ~15–20 credits (L4) | Run PPO on a **15k-image subset** (~4–6s/episode). Verify 1-step reward SNR, confirm policy does not collapse to $w_t \equiv 0$ or hack RankMe, and compare grad-scaling vs. update-scaling under AdamW. |
-| **Phase 3: Full BDD100k RL** | ~40–50 credits (L4) | Train PPO on full 70k passes (~1,500–2,000 episodes), checkpointing policy + logs to Drive every 50 episodes. Evaluate learned policy on **unseen holdout splits** and held-out BDD100k validation set against baselines. |
-| **Buffer / Ablations** | ~20 credits | Test domain-ordered vs. i.i.d. streams, PPO vs. SAC, and ablation of input features (e.g., removing grad norm or relative surprise). |
+1. **Missing Open-Loop Baseline (Cosine / Warmup+Cosine):** On a single clean pass starting from ImageNet-pretrained
+    weights, the dominant physics is fast early adaptation (`steps 1..15`) followed by throttling to preserve RankMe. A
+    cosine schedule gets that shape for free—so we must benchmark cosine directly before claiming superiority.
+1. **Actor Observability Gap on RankMe Collapse:** The deployable actor currently receives
+    `[z_rankme, z_loss,  z_grad_norm, loss_to_init, grad_to_init, prev_w]`. It has init-anchored ratios for loss and
+    gradient norm, **but NO `rankme_to_init` ratio**. Once RankMe drops from `31 -> 3.0` in the first ~15 steps,
+    `z_rankme` re-centers to `0.0`, leaving the actor blind to persistent representation collapse (only the privileged
+    critic sees `hm.rankme / 32.0`).
+1. **Low-SNR 1-Step TD Bootstrapping & `TanhNormal` Center-Pull:** Across `T = 240` steps, ~80% of probe gain occurs in
+    the first ~15 steps; steps `20..240` have tiny true step rewards (`~0.002/step`) buried under ~10x larger
+    single-batch probe jitter. With only `180` episodes and high update-to-data ratio (`120` updates/ep), 1-step SAC
+    either gets pinned near `w = 0.50` by `TanhNormal`'s Jacobian entropy bias when `min_alpha = 0.05` (`P7.2.0`), or
+    overfits noisy Q-estimates into bang-bang `0.99/0.05` spikes when `min_alpha = 0.003` (`P7.2.1`).
+1. **Clean Single-Pass Streams Under-Test Closed-Loop Control:** Every batch in clean BDD100k is valid, there is no
+    post-decay domain shock, and `base_lr` is fixed (`5e-3`). In that regime, an oracle open-loop schedule can
+    approximate the optimum. Closed-loop RL's structural advantage emerges when **unknown shifts arrive after
+    convergence, bad or redundant batches enter the stream, or the base LR is unknown/mismatched**.
 
 ______________________________________________________________________
 
-## 6. Baselines to Beat
+## 4. Phase 4 Roadmap: Highest-Leverage Experiments to Make RL Dominate
 
-Every RL run should be benchmarked on the **same unseen holdout splits** against:
+Experiments are ordered by **expected information gain per credit** and gated so we only spend compute on confirmed
+bottlenecks.
 
-1. **No adaptation ($w_t \equiv 0$):** Pretrained $\theta_0$ performance (sanity floor).
-1. **Constant full updates ($w_t \equiv 1$):** Standard continual adaptation at the tuned constant LR.
-1. **Random scaling ($w_t \sim \text{Uniform}(0, 1)$):** Tests whether the policy is doing more than just lowering the
-    effective LR by 0.5×.
-1. **Simple heuristic:** e.g., downweighting batches with high `relative_surprise` or high `unscaled_grad_norm`.
+### P7.3.0 — Honest Open-Loop Baseline Suite: Cosine, Linear, & Heuristic Controllers (~1.5 CU, L4, ~35 min)
+
+**Goal:** Establish the true bar on our exact 61k train (`240` steps) and untouched 8.8k val (`33` steps) suites before
+changing RL.
+
+- **New baselines to evaluate (seeded `[9001, 9002]` + expanded `[9003, 9004]` for tighter CIs):**
+    1. **Cosine decay:** `w_t = w_min + 0.5 * (w_max - w_min) * (1 + cos(pi * t / T))` for `(w_max, w_min)` in
+        `{(1.0, 0.0), (0.8, 0.05), (0.6, 0.05), (0.4, 0.05)}`.
+    1. **Linear decay & Warmup+Cosine** (5-step warmup to `w_max`, cosine to `0.05`).
+    1. **Horizon-mismatched cosine** (cosine parameterized for `T = 240` deployed on `val` `T = 33`, and `T = 60` deployed
+        on `T = 240`) to quantify open-loop brittleness to unknown stream length.
+    1. **Simple online heuristic:** Rule-based holdout-free controller that scales `w_t` down when `z_loss > 1.5` or
+        `rankme_to_init < 0.4` and up on domain-shift gradient spikes.
+- **Why this comes first:** Immediately tells us (a) how much headroom exists above `w=0.4` (`+4.504`) via pure
+    time-decay alone, and (b) whether the gap between `P7.2.0` (`+4.505`) and cosine is primarily due to throttling late
+    in the episode to save RankMe.
+
+### P7.3.1 — Fixing RL Control Quality: Observability, Credit Assignment, & Smoothness (~7–8 CU, L4)
+
+**Goal:** Remove the exact 4 algorithmic flaws diagnosed in `P7.2.0` / `P7.2.1` so SAC can learn clean early-burst +
+late-throttle + shift-reawakening control *without* `0.50`-pinning or bang-bang overfitting.
+
+1. **Close the Actor RankMe Blind Spot (Holdout-Free, 0 Extra Compute):**
+    - Add **`rankme_to_init = EMA_fast(batch_rankme) / max(init_batch_rankme, 1e-6)`** (7D per step -> 56D actor window)
+        plus an optional slow-EMA anchor (`ema_beta_slow = 0.99`) so the actor directly observes persistent rank collapse
+        and can throttle `w_t -> 0.05..0.15` to recover RankMe.
+1. **Multi-Step (`n`-Step) Returns + Strided Holdout Eval (~2.5x Faster Episodes = 2.5x More Episodes for Same CU):**
+    - Replace 1-step TD with **`n`-step returns (`n = 5` or `8`)** in the replay buffer to cut single-step probe variance
+        and bridge credit assignment across 240 steps.
+    - During training episodes, compute holdout probe/RankMe every **`eval_stride = 4` batches** (the actor still gates
+        every batch `w_t`, attributing the 4-batch delta across the window—or using `K = 4` macro-steps when testing pure
+        rate scheduling). Cutting holdout eval calls by 4x drops L4 episode time from **45s -> ~18s**, unlocking
+        **450–500 training episodes** in the same ~7 CU budget!
+1. **Stop Critic Overfitting & Bang-Bang Oscillations:**
+    - **Lower UTD + larger critic batch:** `sac_updates_per_ep = 50–60`, `batch_size = 256`, plus **DroQ-style critic
+        regularization** (LayerNorm + `Dropout(0.05)` in `AsymmetricQNet`) so Q-targets don't memorize noisy single-batch
+        spikes.
+    - **Eliminate `TanhNormal`'s `w = 0.50` entropy-center bias:** Swap `TanhNormal` for **`SafeBeta`** (or
+        `TruncatedNormal` / `min_alpha = 0.015` with a mild **action-rate smoothness penalty**
+        `-0.05 * (w_t - w_{t-1})^2`—which directly suppresses `P7.2.1`'s `0.99 <-> 0.05` oscillations without pulling the
+        mean toward `0.50`!).
+1. **Exit Gate for P7.3.1:** Beat **both** best static (`w=0.4`) **and** best open-loop cosine (`P7.3.0`) on full 61k
+    and untouched 8.8k val across 4 eval seeds, achieving higher net reward (`>= +0.25` above best static/cosine) with
+    healthier final RankMe (`fin_RM >= 8–10` instead of `4.6–6.1`).
+
+### P7.3.2 — Closed-Loop Stress Benchmarks: Where Open-Loop Schedules Structurally Fail (~7–8 CU, L4)
+
+**Goal:** Test continual adaptation under the realistic streaming conditions where static constants and cosine schedules
+*cannot* succeed by construction, demonstrating decisive closed-loop RL dominance.
+
+1. **Recurring Multi-Shift / Open-Ended Streams (2x Horizon):**
+    - Concatenate a second domain cycle (e.g., `daytime -> night -> snowy/rainy -> overcast`, ~480 steps or randomized
+        episode lengths `T in [60, 360]`). An open-loop cosine schedule that decayed by step 200 is frozen when new
+        domains arrive; a holdout-free RL actor sees `z_loss`, `z_grad`, and `grad_to_init` spike and **re-awakens**.
+1. **Realistic Stream Hazards (Sensor Glitches + Motionless Red-Light Bursts):**
+    - Inject 15–25% realistic dashcam failure segments into random positions of the stream:
+        - **Redundant / frozen-frame bursts** (repeated near-identical images for 5–10 batches -> crashes batch RankMe,
+            causes catastrophic forgetting under constant/cosine updates).
+        - **Corrupted / glare / heavy-noise batches** (spikes batch loss & gradient norm -> poisons AdamW moments unless
+            `w_t < skip_threshold` skips `optimizer.step()` cleanly!).
+    - Static `w=0.4` and cosine blindly update on every hazard batch; RL has direct online signals (`z_rankme`, `z_loss`,
+        `z_grad_norm`) to **skip (`w_t < 0.01`) hazard batches** while updating strongly on clean novel batches.
+1. **LR-Scale Self-Regulation (`lr_random_range = [1e-3, 1.5e-2]`):**
+    - Sample `base_lr` log-uniformly per episode during training (already wired into `ContinualMAEEnv.lr_random_range`!).
+    - Evaluate a **single frozen RL checkpoint** across a 10x span of base LRs against fixed static and cosine schedules.
+1. **Exit Gate for P7.3.2:** Statistically significant win (4–5 seeds) over best static, best cosine, and online
+    heuristics across both clean and stressed continual streams.
+
+### P7.3.3 — Optional Follow-Ups (Only After P7.3.0–P7.3.2)
+
+- **Reward Weight Sensitivity (`rankme_floor` / `rankme_reward_scale`):** Verify that wins hold under downstream **probe
+    accuracy / probe MSE alone** (not just the composite RankMe-penalized reward), ensuring RL genuinely improves
+    downstream task performance.
+- **Richer Action Parameterization:** If 1D `w_t` hits a ceiling, test 2D `[w_lr, w_wd]` (decoupling weight-decay
+    regularization from gradient step size) or `[w_encoder, w_decoder]` (letting the decoder adapt faster than the
+    representation backbone at domain shifts).
+- **Cross-Dataset Zero-Shot Transfer:** Freeze the BDD100k-trained actor and evaluate zero-shot continual adaptation on
+    a distinct vision stream (e.g., EuroSAT or CIFAR-100-C resized to `224x224`).
 
 ______________________________________________________________________
 
-## 7. Open Decisions to Finalize Before Coding
+## 5. Summary of Phase 4 Priority & Budget Forecast
 
-- [x] **Stream Ordering:** Equal blend of `i.i.d.`, `weather-blocked`, and `timeofday-blocked` streams (with randomized
-    block order per episode).
-- [x] **BDD100k Probe Targets:** Orthogonal to stream blocking (`weather-blocked` → `timeofday`, `timeofday-blocked` →
-    `weather`, `i.i.d.` → random from `{timeofday, weather, scene}`).
-- [x] **Holdout Split Strategy:** Stratified on the episode's orthogonal RR target ($N_h = 256\text{–}512$).
-- [x] **Optimizer Scaling Rule:** Option 2 default (`update_scale`: AdamW with `lr_t = base_lr * w_t` +
-    `skip_threshold=0.05` so rejected batches never enter $m_t, v_t$, configurable against `loss_scale` and
-    `sgd_loss_scale`).
-- [ ] **Episode LR Randomization:** Fixed constant $\eta$ across all training episodes vs. log-uniform per-episode
-    $\eta$ randomization (to teach self-regulation across LR scales on new datasets).
-- [ ] **Zero-Shot Transfer Benchmark:** Pick a small secondary dataset (e.g., EuroSAT or CIFAR-100 resized to 224×224)
-    to test frozen-policy transfer after BDD100k training.
-- [ ] **Checkpoint Verification:** Confirm whether `mae_tiny_400e.pth.tar` contains decoder weights (handled
-    automatically by `cafl4ds.rl.checkpoint.load_vit_tiny_mae`).
+| Step | Experiment | Est. L4 Budget | Primary Question Answered |
+| :- | :- | :- | :- |
+| **1** | **P7.3.0:** Cosine / Linear / Heuristic baselines | ~1.5 CU (~35 min) | Does a simple cosine schedule beat `w=0.4` and `P7.2.0` on clean single-pass streams? |
+| **2** | **P7.3.1:** `rankme_to_init` + `n`-step SAC + DroQ + smoothness + 450 ep | ~7–8 CU (~3 hrs) | Does fixing observability + 1-step TD variance make SAC clearly beat static & cosine on clean streams? |
+| **3** | **P7.3.2:** Multi-shift + stream hazards (glitches/duplicates) + random `base_lr` | ~7–8 CU (~3 hrs) | Does closed-loop RL decisively dominate open-loop cosine & heuristics under realistic continual stream challenges? |
+| **4** | **P7.3.3:** Pure accuracy audit / 2D action / zero-shot transfer (optional) | ~5–8 CU | Do gains generalize to raw downstream accuracy and unseen datasets? |
 
 ______________________________________________________________________
 
-## 8. Phase 1 Implementation Status & Commands
+## 6. Core Architecture & Implementation Reference (As Built in Phases 1–3)
 
-- **Package modules:** `cafl4ds/rl/` (`cache.py`, `streams.py`, `probes.py`, `online_stats.py`, `checkpoint.py`,
-    `step.py`)
-- **Scripts & Notebook:** `scripts/rl_prepare_bdd_cache.py`, `scripts/rl_phase1_baseline.py`,
-    `notebooks/rl_phase1_colab.ipynb`
-- **Unit tests:** `tests/unit/test_rl_phase1.py` (6/6 passing, `ruff` + `mypy` clean)
+- **Base Model:** `MAE-Lite` ViT-Tiny (`embed_dim=192`, depth 12, 3 heads, pretrained encoder + decoder
+    `dim=96, depth=1`, 75% patch masking, `bf16` on L4).
+- **Optimizer Scaling:** Option 2 (`update_scale`: `lr_t = base_lr * w_t`, skipping `optimizer.step()` when
+    `w_t < skip_threshold = 0.01` so rejected batches never enter AdamW moment buffers).
+- **Streams & Orthogonal Holdout Probes:** Balanced blend of `iid`, `weather_blocked` (target: `timeofday`), and
+    `timeofday_blocked` (target: `weather`) with stratified 50/50 GPU closed-form Ridge probe (`alpha = 1.0`).
+- **Reward:** Pure potential-delta (`10.0 * (L_{t-1} - L_t) / L_0 + 2.0 * (Phi(R_t) - Phi(R_{t-1}))`,
+    `Phi(R) = -max(0, (11.0 - R) / 11.0)`, `gamma = 0.998`, no terminal bonus).
+- **Package & Scripts:**
+    - Core package: `cafl4ds/rl/` (`cache.py`, `streams.py`, `probes.py`, `online_stats.py`, `checkpoint.py`, `step.py`,
+        `env.py`, `ppo.py`, `sac.py`)
+    - Runners & plotting: `scripts/rl_prepare_bdd_cache.py`, `scripts/rl_phase1_baseline.py`,
+        `scripts/rl_phase2_train.py`, `scripts/rl_phase2_compare.py`, `scripts/plot_p711.py`, `scripts/plot_p720.py`,
+        `scripts/plot_p721.py`, `scripts/plot_class_blocked.py`, `scripts/record_class_blocked_traces.py`
+    - Tests: `tests/unit/test_rl_phase1.py`, `tests/unit/test_rl_phase2.py` (13/13 passing)
 
-**Step 1 — Build pre-resized cache locally on CPU (free, before uploading to Drive):**
+______________________________________________________________________
 
-```bash
-uv run python scripts/rl_prepare_bdd_cache.py \
-  --bdd-root /Users/williammin/cafl4ds_datasets/BDD \
-  --output-dir outputs/bdd100k_224_cache \
-  --split train --img-size 224
-```
+## 7. Decision Log
 
-**Step 2 — Run Phase 1 baseline sweep on Colab (L4) via `notebooks/rl_phase1_colab.ipynb`.**
+- [x] **Stream Ordering:** Equal blend of `i.i.d.`, `weather-blocked`, and `timeofday-blocked` streams (randomized block
+    order per episode).
+- [x] **BDD100k Probe Targets:** Orthogonal to stream blocking (`weather-blocked` -> `timeofday`, `timeofday-blocked` ->
+    `weather`, `i.i.d.` -> random from `{timeofday, weather, scene}`).
+- [x] **Holdout Split Strategy:** Stratified on the episode's orthogonal RR target (`N_h = 256` train / `512` eval).
+- [x] **Optimizer Scaling Rule:** Option 2 (`update_scale` with `skip_threshold = 0.01`).
+- [x] **RL Algorithm Choice:** Off-policy Asymmetric TorchRL SAC selected over PPO after `P7.1.1`.
+- [x] **Checkpoint Verification:** Confirmed `mae_tiny_400e.pth.tar` ships with pretrained encoder + decoder (no decoder
+    warmup needed).
+- [ ] **Phase 4 Baseline Bar (`P7.3.0`):** Add cosine, warmup+cosine, linear decay, and online heuristic baselines.
+- [ ] **Actor & Critic Upgrade (`P7.3.1`):** Add `rankme_to_init`, `n`-step returns, strided training evals, DroQ critic
+    regularization, and smoothness/Beta action parameterization.
+- [ ] **Closed-Loop Stress Suite (`P7.3.2`):** Add multi-shift streams, glitch/duplicate bursts, and `lr_random_range`.
+- [ ] **Zero-Shot Transfer (`P7.3.3`):** Evaluate frozen BDD100k actor on a secondary dataset (e.g., EuroSAT or
+    CIFAR-100-C).

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from pathlib import Path
 
 import pytest
@@ -10,10 +11,11 @@ from tensordict import TensorDict
 from tensordict.nn import InteractionType, set_interaction_type
 from torchrl.envs.utils import check_env_specs, step_mdp
 
-from cafl4ds.rl.cache import make_synthetic_bdd_cache
+from cafl4ds.rl.cache import load_cifar100_cache, make_synthetic_bdd_cache
 from cafl4ds.rl.checkpoint import load_vit_tiny_mae
 from cafl4ds.rl.env import ContinualMAEEnv, rankme_collapse_potential
 from cafl4ds.rl.ppo import SafeBeta, build_asymmetric_ppo, ppo_update_batch, save_ppo_checkpoint
+from cafl4ds.rl.probes import logistic_probe_loss
 from cafl4ds.rl.sac import build_asymmetric_sac, load_sac_checkpoint, sac_update_steps, save_sac_checkpoint
 
 
@@ -261,3 +263,66 @@ def test_restore_base_weights_resets_mutated_mae() -> None:
     env.restore_base_weights()
     for k, v in mae.state_dict().items():
         assert torch.equal(init_params[k], v)
+
+
+def test_env_upsampling_and_holdout_target_override() -> None:
+    """ContinualMAEEnv upsamples smaller cached images to MAE img_size and honors holdout_target_override."""
+    cache = make_synthetic_bdd_cache(num_images=256, img_size=16, seed=9)
+    mae, _ = load_vit_tiny_mae(
+        checkpoint_path=None,
+        img_size=32,
+        patch_size=8,
+        embed_dim=32,
+        depth=1,
+        num_heads=4,
+        decoder_dim=16,
+        decoder_depth=1,
+        decoder_heads=4,
+    )
+    env = ContinualMAEEnv(
+        mae=mae,
+        cache=cache,
+        base_lr=1e-3,
+        batch_size=32,
+        holdout_size=64,
+        window_size=4,
+        max_steps=3,
+        holdout_target_override="scene",
+        seed=9,
+    )
+    env.configure_next_episode(regime="timeofday_blocked", seed=123, torch_seed=123)
+    td = env.reset()
+    for _ in range(3):
+        td["action"] = torch.tensor([0.5], dtype=torch.float32)
+        out = env.step(td)
+        if bool(out["next", "done"].item()):
+            break
+        td = out["next"]
+    assert env.last_episode_summary is not None
+    assert env.last_episode_summary.target_name == "scene"
+    assert env.last_episode_summary.steps == 3
+    assert math.isfinite(env.last_episode_summary.total_reward)
+    assert env.last_episode_summary.final_rankme > 0.0
+
+
+def test_load_cifar100_cache_rejects_invalid_split(tmp_path: Path) -> None:
+    """load_cifar100_cache validates the split name before touching disk."""
+    with pytest.raises(ValueError, match="Unsupported CIFAR-100 split"):
+        load_cifar100_cache(tmp_path, split="invalid", download=False)
+
+
+def test_logistic_probe_separates_signal_and_penalizes_collapse() -> None:
+    """L2-regularized logistic probe scores structured features strictly below collapsed features."""
+    gen = torch.Generator().manual_seed(0)
+    n, d, c = 200, 32, 10
+    labels = torch.arange(n) % c
+    protos = torch.randn((c, d), generator=gen) * 0.8
+    structured = protos[labels] + torch.randn((n, d), generator=gen) * 0.5
+    collapsed = torch.ones((n, d)) + torch.randn((n, d), generator=gen) * 1e-4
+
+    ce_good, acc_good = logistic_probe_loss(structured, labels, num_classes=c, reg=0.5)
+    ce_bad, acc_bad = logistic_probe_loss(collapsed, labels, num_classes=c, reg=0.5)
+    assert ce_good < math.log(c) - 0.5
+    assert ce_bad >= math.log(c) - 0.05
+    assert ce_good < ce_bad
+    assert acc_good > acc_bad + 0.4
