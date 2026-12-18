@@ -33,7 +33,7 @@ MAE-started JE forgetting daytime (P1.1.4). The others are a Phase-0 task switch
 **Two label-side instruments, two roles.** The *referee* is P1.2's readout ladder (nearest-neighbour, linear probe and
 short fine-tunes on held-out frames), read per driving regime on every saved checkpoint. It is expensive, and it judges
 every degradation claim. The *canary* is a small labelled probe read live inside the drive. It is cheap and coarse. It
-serves as an alarm, and needs only a modest upgrade (P1.3.0).
+serves as an alarm, and needs only a modest upgrade (P1.3.1).
 
 - **P1.1.0 — the null: a healthy drive is quiet, once it starts from a settled model.** A first, small model was still
     settling, and its "healthy movement" was that settling. From a pretrained ViT-B, warmed until its accuracy stops
@@ -97,7 +97,7 @@ is P1.3's job, through a longer horizon, dense checkpoints, and held-out pools s
     re-tests the higher-lr walk per seed.
 - *The label-free channel (P1.6):* a JE reader scored against the walk's own healthy spread rather than the shuffled
     control, and specificity anchors for MAE's and DINO-init DINO's passing readers, prototyped on P1.3's checkpoints.
-- *The label (P1.3.0):* frozen before P1.3's data, with `trainability` beside it and a size floor in points. P1.3.0 also
+- *The label (P1.3.1):* frozen before P1.3's data, with `trainability` beside it and a size floor in points. P1.3.1 also
     weighs letting the referee decide which damage branches count as damaged.
 
 **The limits.** P1.1.0–P1.1.3's drives are short. Every MAE reading there carries the undersized decoder that P1.2.2

@@ -110,7 +110,7 @@ nav = [
       { "Audit" = "experiments/phase1/P1.2/audit.md" },
     ] },
     { "P1.3 Stability-plasticity" = [
-      { "P1.3.0 Orientation" = "experiments/phase1/P1.3/P1.3.0.md" },
+      { "Design notes" = "experiments/phase1/P1.3/design.md" },
     ] },
     { "P1.6 Health-monitor track" = [
       { "Design notes" = "experiments/phase1/P1.6/design.md" },

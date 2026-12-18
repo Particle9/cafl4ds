@@ -688,7 +688,7 @@ A label-free reader is **not** part of the gate. Numbers bind their setup: when 
     task) and stays the live alarm
 - **MAE:** blocks 4–11 scored out of sample on P1.3's drives; sensitivity needs a forgetting ablation, or stays
     untested. DINO-init DINO's pass likewise
-- **The label, frozen in P1.3.0:** a fine-tune drop alone is a separate **trainability** flag (a healthy drive lost
+- **The label, frozen in P1.3.1:** a fine-tune drop alone is a separate **trainability** flag (a healthy drive lost
     3.4 pts with its information intact)
 - **P1.4:** collapse knobs as an ablation, projector and backbone read separately
 - **P1.6, the monitor track:** a JE reader scored against **the walk's own healthy spread**, MAE's specificity anchor,
@@ -1542,14 +1542,13 @@ cafl4ds · Phase 1 findings · P1.2 · <span class="audit" data-study="P1.2"></s
 
 ::: {.column width="56%" .side}
 
-1. **P1.3.0, orientation:** settle how P1.3 measures before it measures: continuous referee scores, tasks per arm, the
-    fine-tune protocol, **the label frozen** with trainability beside it, input resolution, a sharper canary, the pools
-1. **From P1.2:** **one layer rule for every encoder**, out of sample, with kNN at the output and chosen layers for
-    the **selection filter's layer**; **tens of label draws** per fine-tune rung, IID drives too; a selection set that
-    resolves ~1 pt; a reference check; DINO's drift fix and bands; a **stream correlated frame to frame**
-1. **P1.3.1, stability vs plasticity** on that setup: four arms over a longer horizon; forgetting on JE, plasticity on
-    MAE, and **continuing vs adapting once** as a pre-registered ablation. **Gated** on bands re-fitted and pools
-    sized. On the same runs: does the stream degrade, and does the selection filter move it?
+1. **P1.3.0, the testbed:** a stream **correlated like a camera's** (video frames, reservations by video), drives
+    over a **long horizon** with full state, a data layer where a larger dataset (**ZOD**) drops in, and sharper readers
+1. **P1.3.1–P1.3.3, measure before reading:** continuous referee scores, tasks per arm, **the label frozen** with
+    trainability beside it, **one layer rule for every encoder**, tens of label draws; then the stream, the horizon and
+    one tuned recipe per arm; then bands re-fitted, pools and seeds sized, every claim **pre-registered**
+1. **P1.3.4–P1.3.6, the science on one set of drives:** plasticity and leg (a) (with **continuing vs adapting once**),
+    forgetting and the cost of correlation (leg (b)), and the **selection knob** (leg (c))
 1. **P1.4** reads collapse off P1.3's runs, with the collapse knobs as an ablation; **P1.5** sweeps the start
     (including the lightly pretrained one) and the pressure
 1. **P1.6, the monitor track,** beside P1.3 and into Phase 2: a label-free JE reader against the walk's own healthy
