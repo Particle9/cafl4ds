@@ -3,7 +3,8 @@
 **What this page is.** The scoping document for the whole of P1.3 (see the [Phase 1 overview](../index.md)). It states
 what P1.3 asks, why its setup must change before it reads anything, the levers that change it, and the plan: which
 substudy settles which lever, and which answers which question. When a substudy starts, it opens its own detail doc, and
-the items listed for it here move there. This page keeps the plan and the reasons for it.
+the items listed for it here move there. This page keeps the plan and the reasons for it. To work on one substudy, read
+its section and the levers it names; the rest is context.
 
 The plan in one line: [P1.3.0](#p130--the-testbed) builds the testbed, [P1.3.1](#p131--the-measurement-setup) settles
 how P1.3 measures, [P1.3.2](#p132--recipes) settles how each arm learns, [P1.3.3](#p133--the-horizon) finds how long a
@@ -132,12 +133,13 @@ Three levers cut across the substudies. Each names the substudy that builds or s
 *Built in P1.3.0. The set is confirmed in P1.3.3.*
 
 **The source: BDD100K's driving videos.** P1.2's walk ordered keyframes, one per video. P1.3 samples frames from the
-videos themselves, at a rate such as 1–5 frames per second. That gives the camera's own correlation, frame to frame. It
-also multiplies the frames available by tens, so a long horizon needs no repeated frame. Labels exist on keyframes only,
-so the referee and every labelled reservation stay on keyframes. Each video is a short clip, about 40 seconds, so a
-stream concatenates many clips from many cars. The videos' size, format, metadata and access terms are checked in
-P1.3.0. If the videos are slow to obtain, the fallback is keyframes ordered by each video's metadata (place and time);
-later it can serve as a weaker dose of correlation.
+videos themselves, at a rate such as 1–5 frames per second. That gives the camera's own correlation, frame to frame. The
+rate is itself a dose: the higher it is, the more alike neighbouring frames are. So it is configurable, and chosen in
+P1.3.2 with the batch rule. Sampling the videos also multiplies the frames available by tens, so a long horizon needs no
+repeated frame. Labels exist on keyframes only, so the referee and every labelled reservation stay on keyframes. Each
+video is a short clip, about 40 seconds, so a stream concatenates many clips from many cars. The videos' size, format,
+metadata and access terms are checked in P1.3.0. If the videos are slow to obtain, the fallback is keyframes ordered by
+each video's metadata (place and time); later it can serve as a weaker dose of correlation.
 
 **Slow change, not abrupt jumps.** P1.2's walk moved between regimes in blocks, ordered by attribute. P1.3's streams
 order clips along a slow path through the conditions a fleet meets: the clock time of day, the weather, the place. So
@@ -334,7 +336,12 @@ one where they overlap.
 
 - **The video stream** ([L1](#l1--a-set-of-camera-like-streams)). Acquire BDD100K's videos, check their size, format,
     metadata and terms, and plan their storage on the project share. Build the streaming loader with clip, time and
-    place keys; the candidate streams; the reservations by clip; and both IID controls.
+    place keys; the candidate streams; the reservations by clip; and both IID controls. Three specifics:
+    - *Frames are extracted ahead, into shards.* The global-shuffle IID control needs random access to every frame of the
+        stream, which decoding videos on the fly cannot serve cheaply.
+    - *The frame rate is configurable,* since P1.3.2 chooses it ([L1](#l1--a-set-of-camera-like-streams)).
+    - *A network-free synthetic clip source* exercises the loader, the reservations by clip and the controls in unit
+        tests, as [P1.0.2](../P1.0/P1.0.2.md)'s synthetic source does for keyframes.
 - **Long-horizon drives** ([L2](#l2--a-horizon-long-enough-to-differentiate)). Full-state resume, open-ended schedules
     and DINO's momentum options. Checkpoints at a set cadence, with per-block features and optimizer state. Batch
     diversity logged at every step.
@@ -365,8 +372,21 @@ one where they overlap.
     never edited ([P1.1.4](../P1.1/P1.1.4.md)). Every drive anchors drift at its released checkpoint, so branch drift
     stays readable.
 
-*Exit.* A smoke drive at the target horizon runs end to end on a candidate stream, logging everything P1.3.3–P1.3.6
-read. The reference numbers are re-run, and the cost table exists.
+**Order of work.** Two tracks, so that P1.3.1 can start before the stream exists.
+
+1. *The videos first, since they take longest.* Access needs registration and acceptance of BDD100K's terms. The share
+    has about 1.1 TB free, and the full video release may not fit: its size is checked before anything is fetched. If
+    it is too large, frames are extracted at the candidate rates as each archive part arrives, and the raw videos are
+    not kept. BDD100K's tracking subset, consecutive frames already extracted from a smaller set of videos, is a
+    possible quick start, to be checked for size, rate and regime coverage.
+1. *Track A, which unblocks P1.3.1:* certification on the new image, the cost model with its batch limits, and the
+    reader upgrades. P1.3.1 needs these, not the stream. Its Questions 4 and 8 start as soon as the cost model exists.
+1. *Track B, which unblocks P1.3.2:* the video loader and the candidate streams, long-horizon drive support, and VICReg
+    both ways.
+
+*Exit.* Track A's exit can come first: the reference numbers re-run on the new image, the run-to-run floor measured, the
+cost table, and the reader upgrades tested. Track B's exit: a smoke drive at the target horizon runs end to end on a
+candidate stream, logging everything P1.3.3–P1.3.6 read.
 
 ## P1.3.1 — The measurement setup
 
@@ -721,9 +741,9 @@ same checkpoints shifts both alike.
     video stream exists. Batch 32 against a larger batch, such as 128 or 256, as far as the cost model allows at the
     candidate resolutions, with the learning rate re-tuned for each, at matched frames seen, at 3 seeds. They run on the
     joint-embedding arms, whose objectives use batch statistics. MAE's objective uses none, so it is read last, if at
-    all. P1.3.0's certification drives at batch 32 are the scout's first level. The scout reads the gain against the
-    frozen floor on every rung, the batch statistics themselves (SimSiam's normalisation, DINO's centre and the entropy
-    of its target), the weight norms, and the spread between seeds.
+    all. P1.3.0's certification drives at batch 32 count toward the scout's first level. The scout reads the gain
+    against the frozen floor on every rung, the batch statistics themselves (SimSiam's normalisation, DINO's centre and
+    the entropy of its target), the weight norms, and the spread between seeds.
 - *A robustness check on this substudy's choices.* The pilots that read drive checkpoints (Question 2's natural-loss
     sensitivity, Question 3's label and flag) are repeated on the scout's larger-batch checkpoints. A choice that flips
     is not settled here.
@@ -769,7 +789,8 @@ The carried recipes are the starting points:
 - *Batch size and composition.* The final choice, on the video stream, from the candidates P1.3.1's scout hands over
     ([Question 8](#question-8--batch-size-in-the-drive-and-in-the-reader)), together with how each batch is composed:
     frames from one clip, or from several clips at once ([L1](#l1--a-set-of-camera-like-streams)). The learning rate is
-    re-tuned for each size, and arms are compared at matched frames seen.
+    re-tuned for each size, and arms are compared at matched frames seen. The frame rate is chosen here too, since it
+    sets how alike the frames in a batch are.
 
 **The VICReg ablation.** VICReg (Bardes, Ponce and LeCun 2022, [arXiv 2105.04906](https://arxiv.org/abs/2105.04906))
 trains a joint-embedding model with three terms on a batch of embeddings. *Invariance* pulls two views of an image
