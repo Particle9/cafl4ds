@@ -720,7 +720,7 @@ same checkpoints shifts both alike.
 - *A batch scout for the drives.* One-pass drives on P1.2's keyframe stream, which this substudy can run before the
     video stream exists. Batch 32 against a larger batch, such as 128 or 256, as far as the cost model allows at the
     candidate resolutions, with the learning rate re-tuned for each, at matched frames seen, at 3 seeds. They run on the
-    joint-embedding starts, whose objectives use batch statistics. MAE's objective uses none, so it is read last, if at
+    joint-embedding arms, whose objectives use batch statistics. MAE's objective uses none, so it is read last, if at
     all. P1.3.0's certification drives at batch 32 are the scout's first level. The scout reads the gain against the
     frozen floor on every rung, the batch statistics themselves (SimSiam's normalisation, DINO's centre and the entropy
     of its target), the weight norms, and the spread between seeds.
