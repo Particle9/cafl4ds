@@ -199,6 +199,12 @@ What it costs, and how to contain it:
 - *Keys on every frame.* The loader streams frames rather than decoding them all into memory, as today's does (~9–10 GB
     per process for the train keyframes at 224 px). It carries each frame's clip, time and place. Reservations, regimes,
     streams and controls are built from these keys.
+- *A batch rule.* How a batch is formed, from one clip or from several clips at once, is part of the stream. It sets how
+    varied each batch is, and with it the strength of every batch statistic: SimSiam's normalisation, DINO's centre,
+    VICReg's terms ([Question 8](#question-8--batch-size-in-the-drive-and-in-the-reader)). Several clips at once is like
+    a small fleet of cameras feeding one model. The rule is chosen in P1.3.2, and batch diversity is logged at every
+    step. It is the baseline for Phase 2's question of whether selection steers batch diversity, and through it health
+    ([novelty](../../../project-plan/novelty.md), N-A).
 
 ### L2 — A horizon long enough to differentiate
 
@@ -214,7 +220,7 @@ drive on familiar frames moved further mid-drive ([P1.1.0](../P1.1/P1.1.0.md)). 
 the horizon lengthens without repeating a frame.
 
 **Length is three time constants.** "How long" has three parts, and a stream answers them only if its dwells are long
-enough.
+enough. Each is counted in frames seen, not in steps, so that drives at different batch sizes compare.
 
 - *Time to pay.* After the stream enters a regime, how long until the arm gains on it against frozen?
 - *Time to lose.* After the stream leaves a regime, how long until the arm loses on it, if it ever does?
@@ -330,7 +336,8 @@ one where they overlap.
     metadata and terms, and plan their storage on the project share. Build the streaming loader with clip, time and
     place keys; the candidate streams; the reservations by clip; and both IID controls.
 - **Long-horizon drives** ([L2](#l2--a-horizon-long-enough-to-differentiate)). Full-state resume, open-ended schedules
-    and DINO's momentum options. Checkpoints at a set cadence, with per-block features and optimizer state.
+    and DINO's momentum options. Checkpoints at a set cadence, with per-block features and optimizer state. Batch
+    diversity logged at every step.
 - **VICReg, both ways,** for P1.3.2's ablation: its terms as a regulariser on every arm's objective, acting before the
     projector's terminal normalisation, with statistics from the batch, from recently selected frames, or from a
     re-encoded keyframe set; and VICReg as the whole objective, with views that can come from different weights (the
@@ -351,7 +358,9 @@ one where they overlap.
     exactly ([P1.2.2](../P1.2/P1.2.2.md)). The frozen floors and one one-pass drive per JE start are re-run, as
     reference numbers. The run-to-run floor is measured ([L3](#l3--seeds-streams-pairing-and-statistics-as-a-standard)).
 - **A cost model.** Seconds per step, with video decoding, and per ladder read, at each candidate resolution and draw
-    count, and storage per drive. These figures set the compute budget ([Decisions](#decisions-this-design-needs)).
+    count, and storage per drive. It also finds the largest batch that fits on one card at each candidate resolution,
+    with and without memory savers such as mixed precision and activation checkpointing (Question 8). These figures set
+    the compute budget ([Decisions](#decisions-this-design-needs)).
 - **Run hygiene.** Commit before launch (`git_dirty` false), launchers append to their logs, and a running launcher is
     never edited ([P1.1.4](../P1.1/P1.1.4.md)). Every drive anchors drift at its released checkpoint, so branch drift
     stays readable.
@@ -365,13 +374,14 @@ read. The reference numbers are re-run, and the cost table exists.
 
 Its aim is to raise the referee's resolution: the smallest loss it can tell from noise, about 2 points today
 ([P1.1.4](../P1.1/P1.1.4.md), Part 4). It runs no main drives. Its work is pilots on frozen weights and on saved
-checkpoints, plus the smallest new runs a question needs. Questions 1–4 and 6 are levers on the referee, and Question 5
-sharpens the live alarm beside it. Outside Question 4, "resolution" means the referee's resolution. Inside Question 4,
-it means the input resolution, the image size.
+checkpoints, plus the smallest new runs a question needs. Questions 1–4 and 6 are levers on the referee, Question 5
+sharpens the live alarm beside it, and Question 8 sets the batch the drives and the reader train at. Outside Question 4,
+"resolution" means the referee's resolution. Inside Question 4, it means the input resolution, the image size.
 
 Pilots that compare instruments on the same checkpoints can use P1.1.4's and P1.2.5's saved checkpoints, since only the
-difference between instruments is read. Question 4 runs first or alongside Question 1, because the others are read at
-the chosen input resolution, and P1.3.2's tuning needs it too.
+difference between instruments is read. Questions 4 and 8 run first, or alongside Question 1. The others are read at the
+chosen input resolution and batch, and P1.3.2's tuning needs both. The two are chosen together, since they share one
+memory budget.
 
 **The referee today** is [P1.2.0](../P1.2/P1.2.0.md)'s readout ladder, read on held-out BDD val at every checkpoint,
 sliced by regime (time of day × weather).
@@ -513,6 +523,7 @@ own, firing at least 2 points below the healthy mean.
 **Options.**
 
 - More label draws.
+- The fine-tune's batch size (Question 8).
 - A two-stage schedule: a linear probe, then the fine-tune. It avoids a random head's early gradients distorting the
     pretrained features (Kumar et al. 2022, cited in P1.2.0), a plausible noise source in a 150-step few-shot fine-tune.
 - Probabilities saved, for a continuous score.
@@ -677,11 +688,55 @@ keeps its job as the live alarm, but stops judging the readers.
 **How it is decided.** Re-score P1.1.4's reader screen with referee-called branches, and report which verdicts move. Fix
 the rule before P1.3.4 screens any reader.
 
+### Question 8 — batch size, in the drive and in the reader
+
+**Why.** Every drive and every fine-tune so far has run at batch 32. The number was inherited from P1.0.2's harness
+default, never chosen, while the reference recipes train at batches of hundreds to thousands. None of our objectives
+uses negatives, so the contrastive case for large batches does not carry over directly. But batch statistics do the work
+that negatives do elsewhere. SimSiam's normalisation layers act across the batch: without them, SimSiam collapses on
+ImageNet (67.9 → 35.1 points; VICReg's Table 4). DINO's centre is a running mean of the teacher's outputs over about the
+last ten batches. VICReg's terms are batch statistics too. What they need is a varied batch, and batch size is one route
+to it. Batch size also sets the gradient noise, the number of updates per frame and the learning rate, so it is part of
+the recipe the bands bind to.
+
+**Why here, not in P1.3.2.** Three of this substudy's own decisions could move with it.
+
+- *Question 4.* Input resolution and batch size share one memory and compute budget. A higher resolution may leave no
+    room for a larger batch on one card. So the two are chosen together, from the feasible pairs in P1.3.0's cost model.
+- *Question 3.* The fine-tune rung trains at batch 32 too. At 10 shots that is nearly the whole labelled set per step,
+    at 100 shots a small fraction of it. So the rung's batch is a lever on its noise per unit of compute, which Question
+    3 sizes. The label's `trainability` flag and size floors are also read on drives whose dynamics depend on the batch.
+    At a fixed learning rate, a smaller batch takes more steps per frame, so the weights drift further per frame. And
+    the one clean `trainability` case may be a weight-scale effect.
+- *Question 2.* Task sensitivity to natural loss is read on drive checkpoints, all trained at batch 32. If a larger
+    batch changes the kind of loss a drive suffers, the ranking could change with it.
+
+Most of the rest is safe. Pilots on frozen weights involve no training batch. And a comparison of two instruments on the
+same checkpoints shifts both alike.
+
+**How it is decided.**
+
+- *The reader's batch,* as part of Question 3's protocol, sized by noise per unit of compute.
+- *A batch scout for the drives.* One-pass drives on P1.2's keyframe stream, which this substudy can run before the
+    video stream exists. Batch 32 against a larger batch, such as 128 or 256, as far as the cost model allows at the
+    candidate resolutions, with the learning rate re-tuned for each, at matched frames seen, at 3 seeds. They run on the
+    joint-embedding starts, whose objectives use batch statistics. MAE's objective uses none, so it is read last, if at
+    all. P1.3.0's certification drives at batch 32 are the scout's first level. The scout reads the gain against the
+    frozen floor on every rung, the batch statistics themselves (SimSiam's normalisation, DINO's centre and the entropy
+    of its target), the weight norms, and the spread between seeds.
+- *A robustness check on this substudy's choices.* The pilots that read drive checkpoints (Question 2's natural-loss
+    sensitivity, Question 3's label and flag) are repeated on the scout's larger-batch checkpoints. A choice that flips
+    is not settled here.
+- *What carries to P1.3.2.* The candidate batch sizes, or a single one if the scout is clear. The keyframe stream is
+    less correlated than the video stream, so a batch effect in the scout is likely a lower bound, and a null is not
+    conclusive. P1.3.2 makes the final choice on the video stream, together with how each batch is composed.
+
 *Exit of P1.3.1.* The instrument half of the setup record: the input resolution and how each start was settled at it;
 the referee's score per rung, with the targets in its units; the task panel per arm, the composite and the rule that
 chose them; the fine-tune protocol, draws and learning rates; the label, frozen, with the `trainability` flag and the
 size floors; the canary's tasks, score, layers and reservation, and why it disagreed with the referee; the readout-layer
-rule and the floors per arm; who decides a branch is damaged.
+rule and the floors per arm; who decides a branch is damaged; the reader's batch, and the batch candidates for the
+drives, with the scout's read.
 
 ## P1.3.2 — Recipes
 
@@ -711,6 +766,10 @@ The carried recipes are the starting points:
     for every rung the rule reads.
 - *The grid.* Both chosen cells sat at the top of their grids, so the grids extend upward. Weight averaging enters the
     grid. Every schedule is open-ended ([L2](#l2--a-horizon-long-enough-to-differentiate)).
+- *Batch size and composition.* The final choice, on the video stream, from the candidates P1.3.1's scout hands over
+    ([Question 8](#question-8--batch-size-in-the-drive-and-in-the-reader)), together with how each batch is composed:
+    frames from one clip, or from several clips at once ([L1](#l1--a-set-of-camera-like-streams)). The learning rate is
+    re-tuned for each size, and arms are compared at matched frames seen.
 
 **The VICReg ablation.** VICReg (Bardes, Ponce and LeCun 2022, [arXiv 2105.04906](https://arxiv.org/abs/2105.04906))
 trains a joint-embedding model with three terms on a batch of embeddings. *Invariance* pulls two views of an image
@@ -823,9 +882,11 @@ drifted toward it at any rate. The fix is certified on a zero-lr drive. Its firs
 the direct test of the objective's own gain (P1.2 audit, A2). The learning-rate grid was chosen on drifting drives, so
 it is re-chosen. The momentum schedule is chosen here, open-ended ([L2](#l2--a-horizon-long-enough-to-differentiate)).
 The arm is read against B5-DINO, with the released student as a second reference. On BDD's correlated frames, DINO's
-centred target goes near-uniform, and a camera-like stream makes the frames more alike still. So this arm's collapse
-watch starts with its first drive: the projector suite read against the walk's own healthy spread, backbone RankMe
-beside it, neither gating the other.
+centred target goes near-uniform, and a camera-like stream makes the frames more alike still. The centre is a running
+mean of the teacher's outputs over about the last ten batches (momentum 0.9), so on a correlated stream it may follow
+the current regime. Whether that explains the near-uniform target is checked, and a slower centre is a cheap lever. So
+this arm's collapse watch starts with its first drive: the projector suite read against the walk's own healthy spread,
+backbone RankMe beside it, neither gating the other.
 
 **Settling heads.** Every new head is settled on the frozen encoder before adapting: a larger decoder, a combined
 objective, DINO's heads. Plateaus so far took 550 (JE), 1,430 (MAE, 64-d decoder) and 2,522 steps (MAE, 512-d). The stop
@@ -841,7 +902,9 @@ audit, A5). P1.2.2's undersized decoder was this kind of gap, and it cost a subs
 - DINO runs without the released gradient clip (0.3), last-layer freeze and weight-decay schedule, and the harness clips
     at 1.0;
 - DINO's centre is estimated before step 0, because the checkpoint holds none;
-- local crops run on interpolated position embeddings.
+- local crops run on interpolated position embeddings;
+- every arm trains at batch 32, against the reference recipes' batches of hundreds to thousands, and its learning rate
+    was not scaled for it (Question 8).
 
 P1.2 kept the first two, because B5 and every adapted arm share them. P1.3 decides each at its own setup.
 
@@ -1087,7 +1150,9 @@ P1.3 itself depends on none of P1.4–P1.6. Its drives provide:
 - for Phase 2's coupling test, the arms, streams and regimes where degradation shows most clearly, and the forgetting
     reads its filters are judged against;
 - for later scaling, the variation between streams against the variation within them
-    ([L1](#l1--a-set-of-camera-like-streams)).
+    ([L1](#l1--a-set-of-camera-like-streams));
+- for Phase 2's selection-to-health question, batch diversity logged at every step of drives with no filter: the
+    baseline a filter would steer.
 
 ## Beyond P1.3: the filter as a learning controller
 
@@ -1204,6 +1269,7 @@ Every item earlier studies hand P1.3 has a home in this plan.
 | Resume optimizer state; mask or match restarts | P1.1.3; P1.1.4 | L2 |
 | A competence stop on linear and fine-tune, kNN as constraint | P1.1 audit C2 | Q4, P1.3.2 |
 | Held-out streams for P1.6 | P1.6 design notes | L1 |
+| Batch size: inherited at 32, never chosen | This design | Q8, P1.3.2, L1 |
 | VICReg's terms as a protection | Project students' work | P1.3.2 |
 | An RL controller for the learning rate (SAC against PPO) | Project students' work | Beyond P1.3 |
 
