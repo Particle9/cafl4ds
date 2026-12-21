@@ -151,7 +151,7 @@ The rest of the audit is wording and analysis on existing artifacts.
         DINO-objective code starts the student as a copy of the teacher. A zero-lr drive certifies it bit for bit, while
         the as-run build at the same zero rate drifts toward the student
         ([P1.2.5, Part E](P1.2.5.md#the-collapse-control-and-dinos-objective-e)). The read supports P1.1.4's fourth arm, and
-        is flagged to P1.1.4 and P1.3.0. See [P1.2.5, Part E](P1.2.5.md#the-collapse-control-and-dinos-objective-e).
+        is flagged to P1.1.4 and P1.3. See [P1.2.5, Part E](P1.2.5.md#the-collapse-control-and-dinos-objective-e).
 
 - **A3 — The fine-tune intervals omit the label-draw noise.**
 
@@ -188,7 +188,7 @@ The rest of the audit is wording and analysis on existing artifacts.
         every checkpoint, keeps its scene fine-tune gains mid-drive and loses them by the end, so that fading is not draw
         noise ([P1.2.5, G3](P1.2.5.md#the-protections-ablation-and-every-rung-at-every-checkpoint-g)). In every re-read
         the first three draws repeat the original read exactly. The bootstrap carries a draw level, behind a flag that
-        P1.3 switches on; P1.2's reports reproduce as run. P1.3.0 takes the instrument lesson: a 10-shot rung needs tens
+        P1.3 switches on; P1.2's reports reproduce as run. P1.3.1 takes the instrument lesson: a 10-shot rung needs tens
         of draws.
 
 - **A4 — Smaller choices in the statistics.**
@@ -234,7 +234,7 @@ The rest of the audit is wording and analysis on existing artifacts.
     - **Remediation.** `[engineering]` Fix each with a unit test that fails on the old code, before P1.3 reuses the
         modules. `[wording]` P1.2.4's EMA sentence carries the start's share. `[decision]` The LayerNorm epsilon and MAE's
         pixel target are recorded, not changed: every P1.2 number rests on them, and no contrast does. `[defer → Phase-1]`
-        Before its first read, P1.3.0 checks fidelity to the reference: the frozen encoders' features match the released
+        Before its first read, P1.3.2 checks fidelity to the reference: the frozen encoders' features match the released
         reference implementation's, and every recipe default matches the reference recipe or is recorded as a deliberate
         deviation. P1.2.2's undersized decoder was the same kind of gap, and it cost a substudy.
     - **Conclusion.** *Resolved — strengthens the ✅.* Each defect is fixed under a test that fails on the old code. No
@@ -476,7 +476,7 @@ The rest of the audit is wording and analysis on existing artifacts.
     - **Remediation.** `[decision]` P1.1.4's label (rule B) is the rule of record for P1.2 too, with its `trainability`
         flag; the index paraphrase follows it, with "and kNN quiet" kept. Under it, the 9e-5 costs against the frozen
         start are recipe costs on leg (a)'s ladder, not degradation, and the recipe stays. `[wording]` P1.1.4 sets the
-        label out in one place; the index's lasting rule states it in full; P1.2.5's handover and the P1.3.1 row drop the
+        label out in one place; the index's lasting rule states it in full; P1.2.5's handover and the P1.3 rows drop the
         forgetting framing; every summary level names the fine-tune cost beside the kNN cost, as recipe costs.
         `[analysis]` Re-score P1.2's walk − IID costs under the label: gate verdicts, takeaways and judgements.
         `[new runs]` Fine-tune the 9e-5 recipe's IID ends (40 draws, with A3's re-read), so the label can read its kNN
@@ -504,15 +504,15 @@ The rest of the audit is wording and analysis on existing artifacts.
 - **C3 — Is DINO's own objective carried forward or not?**
 
     - **Issue.** The index's Methodology, P1.2.5's handover, its distillate and the summary say DINO's own objective "is
-        not carried forward". The index's P1.3.1 row says DINO-init DINO joins P1.3 as a fourth explored arm, "best on
+        not carried forward". The index's P1.3 rows say DINO-init DINO joins P1.3 as a fourth explored arm, "best on
         fine-tuning", decided in P1.1.4 (P1.1 audit, D5). The index contradicts itself. And A2 puts the fourth arm's
         rationale in question.
     - **Remediation.** `[wording]` P1.2's docs record the decision P1.1.4 made, naturally and with a pointer, rather than
         re-make it: P1.2.5's handover and distillate, the P1.2 summary and the index's Methodology. Flag A2's outcome (the
-        student read) to P1.1.4 and P1.3.0's owners, as evidence bearing on the fourth arm. This audit does not edit
+        student read) to P1.1.4's and P1.3's owners, as evidence bearing on the fourth arm. This audit does not edit
         P1.1.4's decision.
     - **Conclusion.** *Clarified — no verdict change.* P1.2's docs record P1.1.4's decision: DINO-init DINO is P1.3's
-        fourth explored arm. A2's read, which supports it, is flagged to P1.1.4 and P1.3.0.
+        fourth explored arm. A2's read, which supports it, is flagged to P1.1.4 and P1.3.
 
 ## D. Structural gaps
 
@@ -525,7 +525,7 @@ The rest of the audit is wording and analysis on existing artifacts.
         test needs a stream that shifts, which is P1.3's data, so it cannot run on P1.2's split.
     - **Remediation.** `[analysis]` A first read from P1.2's own checkpoints: frozen copies of mid-drive checkpoints as
         arms that adapt once, or a few times on a refresh schedule, compared with the drive that keeps learning, within
-        one pass. `[decision]` Make "continuing vs adapting once or a few times" a pre-registered ablation in P1.3.1, with
+        one pass. `[decision]` Make "continuing vs adapting once or a few times" a pre-registered ablation in P1.3.5, with
         its schedule and split fixed before reading, rather than a candidate. The full test needs P1.3's longer, shifting
         horizon, so it moves forward rather than reopening P1.2.
     - **Conclusion.** *Valid concern — carried to Phase-1 (P1.3).* A first read from P1.2's checkpoints, exploratory,
@@ -534,7 +534,7 @@ The rest of the audit is wording and analysis on existing artifacts.
         points. On two plastic recipes, the 9e-5 recipe and unprotected DINO-init SimSiam, continuing into a new regime
         pays, and geometry pays for it; on unprotected MAE-init JE no such gain is detected. One refresh after the shift
         captures most of that gain on the 10-shot rung and on unprotected DINO-init SimSiam's linear rung, but not on the
-        9e-5 linear rung. P1.3.1 runs "continuing vs adapting once or a few times" as a pre-registered ablation. See
+        9e-5 linear rung. P1.3.5 runs "continuing vs adapting once or a few times" as a pre-registered ablation. See
         [P1.2.5, F3](P1.2.5.md#gain-by-object-size-and-frequency-and-by-regime-f-exploratory).
 
 - **D2 — Leg (a)'s init-dependence is half delivered.**
@@ -637,9 +637,9 @@ The rest of the audit is wording and analysis on existing artifacts.
         - *The index's "What Phase 1's own studies changed":* the kNN-erosion rule (B4), "the protections leave the linear
             gain unchanged" (B5), "DINO's objective moves the kNN read" (A2).
         - *P1.1.4:* DINO-init DINO calibrated and admitted as a fourth arm on its fine-tune gains (A2, C3).
-        - *P1.3.0 and P1.3.1 rows:* "the gain (2–4 points)" against B1's floor; the carried recipes (C1); the
-            continuous-versus-once candidate (D1). The P1.3.1 row also keeps the superseded kNN rule ("a forgetting warning
-            when a fine-tune rung drops with it", C1) and "kNN erodes late in every SimSiam-objective drive" (B4).
+        - *The P1.3 rows:* "the gain (2–4 points)" against B1's floor; the carried recipes (C1); the continuous-versus-once
+            candidate (D1). One of them also keeps the superseded kNN rule ("a forgetting warning when a fine-tune rung
+            drops with it", C1) and "kNN erodes late in every SimSiam-objective drive" (B4).
         - *The p1-findings deck:* its P1.2 slides read the summary's wording.
     - **Remediation.** `[wording]` The index bullets and P1.2's rows here. P1.1.4, the P1.3 rows and the deck are flagged
         with the remediated wording, for their owners.
@@ -689,14 +689,14 @@ Decided while the audit was worked:
 
 - **P1.2.2's record follows the 40-draw re-read (A3).** More draws is the same measurement with less noise.
 - **P1.1.4's label is the rule of record for P1.2 too (C1).** The 9e-5 recipe's costs are recipe costs, and it stays.
-- **Adapt-once is a pre-registered P1.3.1 ablation (D1),** not a new substudy.
+- **Adapt-once is a pre-registered P1.3.5 ablation (D1),** not a new substudy.
 - **P1.2 records the fourth arm; P1.1.4 owns it (C3).**
 - **At five seeds, the bootstrap decides where it and the seed-level test disagree; at three, a claim needs both (E2).**
 - **The LayerNorm epsilon and MAE's pixel target are recorded, not changed (A5).**
 
 Carried forward:
 
-- **To P1.3,** collected in [P1.3.0](../P1.3/P1.3.0.md#what-the-p12-audit-hands-p13)'s design:
+- **To P1.3,** collected in [P1.3's design notes](../P1.3/design.md#where-each-carried-item-lands):
     - Pre-register one out-of-sample readout-layer rule for every encoder, adapted and frozen alike, and read kNN at the
         output and at the chosen layers, as evidence for the selection filter's layer (B1).
     - Read each fine-tune rung with tens of label draws, scored draw-aware (A3).
@@ -709,7 +709,7 @@ Carried forward:
         defaults against the reference recipe, deliberate deviations recorded (A5).
     - Read the fine-tune rungs on IID drives too, so the label can tell geometry from its second route (C1).
     - Use a tighter off-domain filter for any control it reruns (B9).
-- **To P1.1.4 and P1.3.0's owners:** A2's student read, which supports the fourth arm.
+- **To P1.1.4's and P1.3's owners:** A2's student read, which supports the fourth arm.
 - **To P1.5:** the lightly pretrained start, leg (a)'s other half (D2).
 
 **Hand-off recommendation.** P1.3 may build on P1.2's recipes: the SimSiam-objective arms as confirmed, and DINO-init

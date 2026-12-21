@@ -26,10 +26,11 @@ the *dependent variable / readout* (the thermometer), and the finding about the 
 any single filter, unless we can show a filter design (e.g. steerable, vs. static) that outperforms others on the health
 and downstream (e.g. classifier-level) metrics.
 
-In **open-loop** (Phases 0–2) the base filter is the independent variable: fixed per run, stock knobs, read the
-thermometer. In **closed-loop** the independent variable moves up a level to the *control policy* (open vs. closed, and
-the controller design), holding the base filter fixed. Closing the loop requires a filter that exposes a steerable
-operating point — see [N-G](novelty.md).
+In **open-loop** (Phases 0–2) the loop's slow edge stays open. Phases 0 and 1 hold the filter fixed (no filter) and read
+what the stream does to the backbone. From Phase 2 on, the base filter is the independent variable: fixed per run, stock
+knobs first, read the thermometer. In **closed-loop** the independent variable moves up a level to the *control policy*
+(open vs. closed, and the controller design), holding the base filter fixed. Closing the loop requires a filter that
+exposes a steerable operating point — see [N-G](novelty.md).
 
 ### The loop — two feedback edges
 
@@ -77,15 +78,16 @@ system dynamics are studied (using known subcomponents).
 
 1. Build the streaming loop + **measurement apparatus** (effective rank / RankMe, probe-on-past, frozen-backbone
     baseline B5, etc.) and a **positive control per failure mode** (see Phase 0). Loop is composed of known methods.
-1. With cheap knobs only (no-filter / random / dedup / loss), on a correlated stream, establish:
+1. On a correlated stream, establish:
 
-- **(a)** model adaptation beats frozen model
-- **(b)** streaming induces measurable degradation
-- **(c)** the knob measurably moves the health trajectory.
+- **(a)** model adaptation beats frozen model (Phase 1, with no filter)
+- **(b)** streaming induces measurable degradation (Phase 1, with no filter)
+- **(c)** the knob measurably moves the health trajectory (Phase 2's opening test, with cheap knobs only: no-filter /
+    random / dedup / loss).
 
-If (a) or (b) fails, reframe immediately. The steerable filter and the closed loop (N-E, N-G) come **last**, once the
-pathologies are shown to exist and the monitor is built. We can't close a loop to correct a problem we haven't
-demonstrated.
+If (a) or (b) fails, reframe immediately. (c) waits for (b): a knob can only be shown to move a degradation that has
+been shown to exist. The steerable filter and the closed loop (N-E, N-G) come **last**, once the pathologies are shown
+to exist and the monitor is built. We can't close a loop to correct a problem we haven't demonstrated.
 
 ### Implementation
 
@@ -97,10 +99,13 @@ implementation roadmap.
 - **Phase 0 — Instrument calibration `[STD]`.** Each failure mode's instruments (metrics) calibrated — its PC fires, a
     healthy baseline stays quiet.
 - **Phase 1 — Degradation envelope `[NEW]`.** Take calibrated instruments and point them at the real phenomenon. 1a
-    STL-10 pilot (synthetic correlation) → 1b BDD100K (real, make-or-break); sweep pressure incl. initialization **Go:**
-    a coupling exists. **No-Go:** reframe to selection-for-efficiency.
-- **Phase 2 — Open-loop criterion study `[NEW]`** Centralized; Explore budget flip: at small budgets coverage wins, at
-    large budgets novelty wins. Does the flip survive co-adaptation; does the loop self-reinforce?
+    STL-10 pilot (synthetic correlation) → 1b BDD100K (real, make-or-break); sweep pressure incl. initialization.
+    **Go:** adaptation beats frozen, and the stream degrades it measurably (legs a, b). **No-Go:** reframe to
+    selection-for-efficiency.
+- **Phase 2 — Open-loop criterion study `[NEW]`** Opens with the coupling test (leg c): does swapping a stock filter
+    move the health trajectory? **Go:** a coupling exists. **No-Go:** reframe to selection-for-efficiency. Then:
+    centralized; explore budget flip: at small budgets coverage wins, at large budgets novelty wins. Does the flip
+    survive co-adaptation; does the loop self-reinforce?
 - **Phase 3 — Closed loop `[NEW]`** Centralized; build the monitor→filter controller; open vs. closed-loop ablations on
     health + downstream.
 - **Phase 4 — ZOD confirmation `[EXT]`** (pretrained-adapt, realistic scale)

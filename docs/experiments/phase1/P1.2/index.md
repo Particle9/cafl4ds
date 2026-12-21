@@ -94,10 +94,11 @@ px, on a fixed domain.
     rate, because the shuffled drives fine-tune like the walk. On the hybrid, read at the output, it reads as damage: in
     P1.2.1 the short fine-tune falls with it, and on the protected repeat the longer one does, on a knife-edge. No such
     call survives a correction for the many comparisons read, so all are leads.
-- **Measurement rules, collected in [P1.3.0](../P1.3/P1.3.0.md)'s design.** Every encoder, frozen and adapted alike,
-    read at a layer chosen by one out-of-sample rule. Tens of labelled-example draws per fine-tune, since a few are too
-    noisy at low label budgets. Fine-tunes on the shuffled drives too, so the rule can tell reorganized geometry from
-    damage. A task panel fixed in advance, and a held-out pool large enough to resolve the gains P1.2.5 could not call.
+- **Measurement rules, collected in [P1.3's design notes](../P1.3/design.md#where-each-carried-item-lands).** Every
+    encoder, frozen and adapted alike, read at a layer chosen by one out-of-sample rule. Tens of labelled-example draws
+    per fine-tune, since a few are too noisy at low label budgets. Fine-tunes on the shuffled drives too, so the rule
+    can tell reorganized geometry from damage. A task panel fixed in advance, and a held-out pool large enough to
+    resolve the gains P1.2.5 could not call.
 - **Continuous learning still has to beat adapting once.** On a fixed domain, learning on the stream amounts to one
     offline adaptation. A first, exploratory read detects no difference on the gentle recipes' linear probe; on two of
     the three more aggressive ones, continuing into a new regime pays, at a cost to the geometry. It is a lead: after a
