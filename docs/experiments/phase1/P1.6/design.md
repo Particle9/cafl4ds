@@ -82,11 +82,10 @@ bars fixed in advance, judged on the referee) plus the transfer test below.
 
 ## Open questions
 
-- **What data can fit across streams?** P1.3's drives share one stream design. Does P1.6 need P1.3 to run drives over
-    different orders or regime splits, or can it build its own from P1.3's checkpoints? If the former, it is a request
-    to P1.3 and has to be settled before P1.3's drives are fixed.
-    [P1.3's design notes](../P1.3/design.md#l1--a-stream-correlated-like-a-cameras) carry it as a question for P1.3.2,
-    which fixes the stream.
+- **What data can fit across streams?** P1.3 runs its drives on a small set of streams that differ in the regimes they
+    cover and the order they visit them, and one of them can be held out for this test
+    ([P1.3's design notes](../P1.3/design.md#l1--a-set-of-camera-like-streams)). Whether P1.6 needs more streams than
+    that, or can build its own from P1.3's checkpoints, is settled before P1.3's drives are fixed.
 - **Which instruments carry over?** Per-block CKA drift is deliverable 1's first candidate. Directions 1 and 2 may
     favour different instruments.
 - **Where does the monitor sit in the federated loop?** Per client or on the aggregated model. This is a Phase 2 and 3

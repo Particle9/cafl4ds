@@ -1542,13 +1542,13 @@ cafl4ds · Phase 1 findings · P1.2 · <span class="audit" data-study="P1.2"></s
 
 ::: {.column width="56%" .side}
 
-1. **P1.3.0, the testbed:** a stream **correlated like a camera's** (video frames, reservations by video), drives
-    over a **long horizon** with full state, a data layer where a larger dataset (**ZOD**) drops in, and sharper readers
-1. **P1.3.1–P1.3.3, measure before reading:** continuous referee scores, tasks per arm, **the label frozen** with
-    trainability beside it, **one layer rule for every encoder**, tens of label draws; then the stream, the horizon and
-    one tuned recipe per arm; then bands re-fitted, pools and seeds sized, every claim **pre-registered**
-1. **P1.3.4–P1.3.6, the science on one set of drives:** plasticity and leg (a) (with **continuing vs adapting once**),
-    forgetting and the cost of correlation (leg (b)), and the **selection knob** (leg (c))
+1. **P1.3.0, the testbed:** **camera-like streams** from BDD100K's driving videos (reservations by clip), a small
+    **set of streams** that differ in regimes and order, drives over a **long horizon** with full state, sharper readers
+1. **P1.3.1–P1.3.4, measure before reading:** continuous referee scores, tasks per arm, **the label frozen**, **one
+    layer rule for every encoder**; recipes, including a **VICReg** ablation; a **horizon study** (how long until
+    adaptation beats frozen, and forgetting shows); bands re-fitted and every claim **pre-registered**
+1. **P1.3.5–P1.3.7, the science:** plasticity and leg (a) (with **continuing vs adapting once**), forgetting and the
+    cost of correlation (leg (b)), and the **selection knob** (leg (c))
 1. **P1.4** reads collapse off P1.3's runs, with the collapse knobs as an ablation; **P1.5** sweeps the start
     (including the lightly pretrained one) and the pressure
 1. **P1.6, the monitor track,** beside P1.3 and into Phase 2: a label-free JE reader against the walk's own healthy

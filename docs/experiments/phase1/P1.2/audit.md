@@ -525,7 +525,7 @@ The rest of the audit is wording and analysis on existing artifacts.
         test needs a stream that shifts, which is P1.3's data, so it cannot run on P1.2's split.
     - **Remediation.** `[analysis]` A first read from P1.2's own checkpoints: frozen copies of mid-drive checkpoints as
         arms that adapt once, or a few times on a refresh schedule, compared with the drive that keeps learning, within
-        one pass. `[decision]` Make "continuing vs adapting once or a few times" a pre-registered ablation in P1.3.4, with
+        one pass. `[decision]` Make "continuing vs adapting once or a few times" a pre-registered ablation in P1.3.5, with
         its schedule and split fixed before reading, rather than a candidate. The full test needs P1.3's longer, shifting
         horizon, so it moves forward rather than reopening P1.2.
     - **Conclusion.** *Valid concern — carried to Phase-1 (P1.3).* A first read from P1.2's checkpoints, exploratory,
@@ -534,7 +534,7 @@ The rest of the audit is wording and analysis on existing artifacts.
         points. On two plastic recipes, the 9e-5 recipe and unprotected DINO-init SimSiam, continuing into a new regime
         pays, and geometry pays for it; on unprotected MAE-init JE no such gain is detected. One refresh after the shift
         captures most of that gain on the 10-shot rung and on unprotected DINO-init SimSiam's linear rung, but not on the
-        9e-5 linear rung. P1.3.4 runs "continuing vs adapting once or a few times" as a pre-registered ablation. See
+        9e-5 linear rung. P1.3.5 runs "continuing vs adapting once or a few times" as a pre-registered ablation. See
         [P1.2.5, F3](P1.2.5.md#gain-by-object-size-and-frequency-and-by-regime-f-exploratory).
 
 - **D2 — Leg (a)'s init-dependence is half delivered.**
@@ -689,7 +689,7 @@ Decided while the audit was worked:
 
 - **P1.2.2's record follows the 40-draw re-read (A3).** More draws is the same measurement with less noise.
 - **P1.1.4's label is the rule of record for P1.2 too (C1).** The 9e-5 recipe's costs are recipe costs, and it stays.
-- **Adapt-once is a pre-registered P1.3.4 ablation (D1),** not a new substudy.
+- **Adapt-once is a pre-registered P1.3.5 ablation (D1),** not a new substudy.
 - **P1.2 records the fourth arm; P1.1.4 owns it (C3).**
 - **At five seeds, the bootstrap decides where it and the seed-level test disagree; at three, a claim needs both (E2).**
 - **The LayerNorm epsilon and MAE's pixel target are recorded, not changed (A5).**
