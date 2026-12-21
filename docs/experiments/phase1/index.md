@@ -29,34 +29,39 @@ correlated stream. That makes this a question of **existence, not measurement**.
 
 The concrete job is to **map the degradation envelope of the coupled streaming loop** — to show that running a
 self-supervised backbone on a correlated, single-pass stream actually does something measurable to its representation,
-and that the pieces we can turn (adapt vs. freeze, which frames we select) have leverage over that outcome. Concretely,
-three existential legs, all read against the Phase-0 gates:
+and that adapting is worth protecting from it. Concretely, two existential legs, both read against the Phase-0 gates:
 
 - **(a) Adaptation beats frozen.** An online-adapting backbone must beat the frozen-backbone floor (**B5**). If it does
     not, there is nothing to protect.
 - **(b) Streaming induces measurable degradation.** A correlated diet must move the health trajectory in a way the
     calibrated instruments catch — and the per-mode positive control (**PC**) must still fire.
-- **(c) The selection knob moves health.** Swapping a cheap selection filter must measurably shift the trajectory —
-    evidence that the fast (model→filter) edge is a real lever, not a passive readout.
 
 The outcome is a gate based on a `pass` result for each of the gates above:
 
-- **Go** — a coupling exists on real data → proceed to Phase 2 (open-loop criterion study).
-- **No-Go** — no coupling survives stress → reframe the project to *selection-for-efficiency* and say so plainly.
+- **Go** — on real data, adaptation beats frozen and the stream degrades it → proceed to Phase 2.
+- **No-Go** — adaptation does not beat frozen, or no degradation survives stress → reframe the project to
+    *selection-for-efficiency* and say so plainly.
+
+A third question, **(c) whether the selection knob moves health**, opens Phase 2. Swapping a cheap selection filter must
+measurably shift the trajectory, evidence that the fast (model→filter) edge is a real lever, not a passive readout. It
+needs (b)'s outcome first: a knob can only be shown to move a degradation that has been shown to exist. And Phase 2 runs
+the stock filters as baselines for its own, so one set of runs serves both. Its own Go / No-Go then decides whether a
+coupling exists ([project plan](../../project-plan/index.md#implementation)).
 
 ## Executive Summary
 
 *Placeholder — written once the runs land. It will read as the Phase-0 index's does: the honest verdict on whether the
-coupling exists, which legs passed on which data/init, and the load-bearing caveats Phase 2 must carry.*
+degradation exists, which legs passed on which data/init, and the load-bearing caveats Phase 2 must carry.*
 
 ## Methodology
 
-**Open loop only.** Phase 1 exercises the *fast* edge (the filter scores informativeness against the continuously
-adapting backbone) and *builds* the health monitor, but it does **not** close the *slow* edge (monitor→filter re-aiming)
-— that is Phase 3. So the independent variable here is the **base filter**, fixed per run, using stock knobs only
-(no-filter / reservoir / dedup / loss). We are not yet designing a filter; we are asking whether the system this loop
-creates has pathologies worth correcting. See [novelty.md](../../project-plan/novelty.md) (N-A) for the coupling claim
-this phase underwrites.
+**Open loop only, with no filter.** Phase 1 builds the loop with its filter slot and *builds* the health monitor, but it
+does **not** close the *slow* edge (monitor→filter re-aiming) — that is Phase 3. The base filter is held fixed at no
+filter, so every frame the stream delivers trains the backbone. We are not yet designing or swapping filters; we are
+asking whether the system this loop creates has pathologies worth correcting. Swapping stock filters (reservoir / dedup
+/ loss) to see whether selection moves those pathologies, and with it the *fast* edge (the filter scoring frames against
+the adapting backbone), opens Phase 2. See [novelty.md](../../project-plan/novelty.md) (N-A) for the coupling claim
+Phase 1 prepares.
 
 **Two modes, prioritized — not symmetric.** Phase 1 reads degradation on the two backbone families Phase 0 calibrated,
 and the priority between them follows the evidence, not balance.
@@ -65,8 +70,8 @@ and the priority between them follows the evidence, not balance.
     backbone whose adaptation gains something; a backbone that gains nothing has little to forget, and is read for the
     other side of the trade-off instead — plasticity: with a longer horizon, or read regime by regime, does it adapt at
     all? Phase 1 began with forgetting on MAE, Phase 0's open question. P1.2 found that only the joint-embedding
-    backbone (JE) gains on BDD, so P1.3 reads forgetting on JE and plasticity on MAE. Either way the novel question is
-    whether **selection** moves the trajectory, and how far the envelope must be pushed.
+    backbone (JE) gains on BDD, so P1.3 reads forgetting on JE and plasticity on MAE. Either way the question is how far
+    the envelope must be pushed before degradation shows; whether **selection** moves it is Phase 2's opening test.
 - **Collapse (secondary, P1.4).** Already well calibrated, so the job is to confirm it *shows up* under the diet. It
     shares P1.3's JE backbone, so both modes can be read off the same runs, each with its own reader.
 
@@ -125,7 +130,9 @@ scale both need a pretrained ViT-B start, chosen in stages.
     would do as well). The first is safe only for a competent start: any training improves a random or weakened one
     (P1.2.0, P1.2.4). A deployment that freezes an encoder chooses its readout layer for free, so the floor is read at
     its best layer, and every adapted encoder by the same out-of-sample rule: a small selection set chooses too noisily,
-    so P1.2.4 and P1.2.5 cross-fit on val. Read at its output, B5 understates its scene information (P1.2.5).
+    so P1.2.4 and P1.2.5 cross-fit on val. Read at its output, B5 understates its scene information (P1.2.5). The
+    symmetric read, both sides at their best layer, is primary. The standard read, both sides at their outputs, is
+    reported beside it, with the conservative bound (the floor at its in-sample best layer).
 - **Read geometry and information separately.** kNN reads the distances the selection filter uses; a linear probe reads
     whether the information survives. They can disagree, and by objective: SimSiam's moves the linear probe most, DINO's
     the kNN and fine-tune reads, though against DINO's released student it moves the linear probe too, at the output
@@ -157,6 +164,13 @@ scale both need a pretrained ViT-B start, chosen in stages.
     P1.3+ number directly against a P1.2 one (or an earlier one). Re-run the earlier number on the current image first.
     The verdicts hold; the exact values belong to their image. Which image backs which results is listed in
     [Developing](../../developing.md#which-image-backs-which-results).
+- **Pre-register a few primary contrasts per question, and correct within each.** A *family* is the set of tests a
+    correction controls together, and the larger it is, the stricter the bar each test must clear. P1.2.5 corrected over
+    148–288 reads at once. At that size Holm's strictest step asks for a p below about 0.0003, while a bootstrap of
+    4,000 resamples cannot give a p below about 0.0005, so no read could pass, whatever the data (P1.2.5). From P1.3 on,
+    each question names its few primary contrasts before the data, as a clinical trial names its primary endpoints, and
+    is corrected on its own. Every other read is reported as description, with its interval. The bootstrap draws enough
+    resamples to reach each family's corrected level.
 - **Judge degradation on the referee, not the canary.** The referee is the readout ladder, read per regime on held-out
     frames at every checkpoint. The in-drive canary is a cheap live alarm, too coarse to judge: on a past regime it can
     read a gain where the referee reads a loss (P1.1.4).
@@ -188,25 +202,27 @@ so reading dynamics off it would be a class-blocking artifact at best and imposs
 reason: the **tunnel effect** is *amplified* by few-class, low-resolution data (Masarczyk 2023), so a rank drop on
 STL-10 is especially likely to be benign compression rather than genuine degradation. The scientific claim rests on
 BDD's real correlation; the mid rung between them exists to **de-risk BDD** — so that a null there reads as "no
-coupling" rather than "underpowered / mis-configured" (see [risks.md](../../project-plan/risks.md),
+degradation" rather than "underpowered / mis-configured" (see [risks.md](../../project-plan/risks.md),
 synthetic-correlation artifact).
 
 ## Exit Gate
 
-Phase 1 exits when the degradation envelope has been mapped **on real data (BDD100K)** and the coupling is resolved
-either way:
+Phase 1 exits when the degradation envelope has been mapped **on real data (BDD100K)** and both legs are resolved either
+way:
 
-- **Go** requires all three legs on real BDD correlation — (a) adaptation beats B5, (b) streaming induces
-    instrument-caught degradation with the PC firing, (c) the selection knob moves the health trajectory — demonstrated
-    in at least the primary vehicle (forgetting) or, failing that, cleanly in the secondary (collapse); with the loop's
-    apparatus smoke-test passed beforehand, the degradation **corroborated downstream** on the referee (a linear drop,
-    or a kNN drop with a fine-tune drop beside it; not just a moved needle), and the init-dependence of the effect
-    characterized (for leg (a), across start quality — pretrained starts of differing strength (P1.2) plus a lightly
-    pretrained one (P1.5), from-scratch excluded; for the degradation legs, P1.5's init sweep). We look hardest at
-    forgetting, on the backbone whose adaptation gains are worth protecting, but a coupling that manifests as collapse
-    still counts.
-- **No-Go** is a legitimate exit: the coupling is shown absent under stress, and the project reframes to
-    selection-for-efficiency (the reframe is recorded, not buried).
+- **Go** requires both legs on real BDD correlation — (a) adaptation beats B5, (b) streaming induces instrument-caught
+    degradation with the PC firing — demonstrated in at least the primary vehicle (forgetting) or, failing that, cleanly
+    in the secondary (collapse); with the loop's apparatus smoke-test passed beforehand, the degradation **corroborated
+    downstream** on the referee (a linear drop, or a kNN drop with a fine-tune drop beside it; not just a moved needle),
+    and the init-dependence of the effect characterized (for leg (a), across start quality — pretrained starts of
+    differing strength (P1.2) plus a lightly pretrained one (P1.5), from-scratch excluded; for the degradation legs,
+    P1.5's init sweep). We look hardest at forgetting, on the backbone whose adaptation gains are worth protecting, but
+    degradation that manifests as collapse still counts.
+- **No-Go** is a legitimate exit: adaptation does not beat B5, or no degradation survives stress, and the project
+    reframes to selection-for-efficiency (the reframe is recorded, not buried).
+
+Whether the selection knob moves the degradation, leg (c), is Phase 2's opening test, with its own Go / No-Go
+([Handover](#handover-to-phase-2)).
 
 ## Studies
 
@@ -214,9 +230,8 @@ The ordering below follows the scientific dependency: build the loop ([P1.0](P1.
 it ([P1.1](P1.1/index.md)) and the right to *continue* ([P1.2](P1.2/index.md), the existential floor), then run the two
 prioritized mode-dynamics studies up their substrate ladders to BDD (P1.3 stability–plasticity, primary; P1.4 collapse,
 secondary), with a cross-cutting regime-and-downstream check (P1.5). The health-monitor track (P1.6) runs in parallel
-with P1.3 and into Phase 2. The three existential legs map to studies as: **(a) → P1.2**; **(b) and (c) → read off the
-*same* runs inside P1.3 / P1.4** (you cannot vary the knob without also reading degradation), landing on BDD via each
-study's top rung.
+with P1.3 and into Phase 2. The two existential legs map to studies as: **(a) → P1.2**, re-established on P1.3's setup;
+**(b) → read inside P1.3 / P1.4**, landing on BDD via each study's top rung. Leg (c), the selection knob, opens Phase 2.
 
 | ID | Study / sub-study | What it establishes | Status |
 | -- | -- | -- | -- |
@@ -241,8 +256,7 @@ study's top rung.
 | P1.3.4 | The gate, the healthy null and the power read `[new runs + analysis]` | Motivation: calibrations bind their setup. Re-fits each arm's bands on P1.3's recipe (10 + 5 IID seeds), screens the pre-registered label-free readers, sizes pools and seeds at the full horizon, and pre-registers every claim as a few primary contrasts ([design notes](P1.3/design.md#p134--the-gate-the-healthy-null-and-the-power-read)). | 🔲 **Designed, awaiting runs** |
 | P1.3.5 | Adaptation over the long horizon `[new runs]` | Motivation: leg (a) on P1.3's setup, and the plasticity side. The confirmation drives: the gain against two floors over the horizon, tracking, loss of plasticity, MAE's horizon, continuing against adapting once, attribution controls, and driving content against distance from ImageNet ([design notes](P1.3/design.md#p135--adaptation-over-the-long-horizon)). | 🔲 **Designed, awaiting runs** |
 | P1.3.6 | Forgetting and the cost of correlation `[new runs + analysis]` | Motivation: leg (b). On the same drives: past-regime loss on the JE arms per stream, slice and rung, the cost of correlation by dose, recovery on re-exposure, positive controls, and MAE's and DINO-init DINO's label-free panels scored ([design notes](P1.3/design.md#p136--forgetting-and-the-cost-of-correlation)). | 🔲 **Designed, awaiting runs** |
-| P1.3.7 | The selection knob `[new runs]` | Motivation: leg (c). Swaps stock filters (none, reservoir, dedup, loss gate) where degradation shows, and tests whether a geometry cost changes what a filter picks; whether it stays in Phase 1 or opens Phase 2 is open ([design notes](P1.3/design.md#p137--the-selection-knob)). | 🔲 **Designed, awaiting runs** |
-| P1.4 | Collapse dynamics (secondary) — does the diet collapse a joint-embedding backbone? | Motivation: the secondary mode — collapse is already well calibrated, so the job is to confirm it *shows up* under the streaming diet. Predicted but not demonstrated: dimensional collapse strikes where augmentation variance exceeds data variance (Jing 2022), so a correlated diet is more susceptible, but no prior work shows collapse from a correlated stream, live, coupled to selection. Controls two confounds that collapse a backbone independent of the diet: streaming's small effective batch and model size (swept with P1.5). Shares its backbone with P1.3's forgetting vehicle, so it may read collapse (projector and backbone rank) off P1.3's runs rather than run its own; on the same runs, the degradation and selection-filter tests. Phase-0 caveat: in the correlated × single-pass corner the collapse suite thins to one marginal reader, so a second is budgeted. Lead from P1.1.1: at lr 1e-4 the walk costs JE 6–8 points of canary linear accuracy (twice the IID control's loss, though the walk-specific excess rests on 1 of 3 seeds, P1.1.3) while backbone RankMe falls, as forced collapse does — re-test with that lr from the drive's start. DINO-init DINO, P1.3's fourth explored arm, brings a second objective to read: as its learning rate rises it heads toward collapse, the projector first and the backbone only at the highest rate tried; against healthy bands, the projector called both forced collapses before the backbone moved (P1.2.5's Part E). **Collapse readers:** the projector suite calls collapse, as Phase 0 calibrated it; backbone RankMe is read beside it as a separate question (has collapse reached the encoder?), not as a tiebreaker, since two knobs collapse the projector with the backbone's rank intact (P1.1.1, P1.1 audit C4). **Ablation, no separate substudy:** the collapse knobs (P1.1.1's α-dial, stop-gradient off, DINO's centring off) as branches from P1.3's saved JE drives (P1.3 saves the optimizer and RNG state for them), each surface read against the referee's kNN and fine-tune rungs — does a projector collapse with an intact backbone cost anything downstream? A collapse null does not sink the phase if forgetting clears. | 🔲 **Not started** |
+| P1.4 | Collapse dynamics (secondary) — does the diet collapse a joint-embedding backbone? | Motivation: the secondary mode — collapse is already well calibrated, so the job is to confirm it *shows up* under the streaming diet. Predicted but not demonstrated: dimensional collapse strikes where augmentation variance exceeds data variance (Jing 2022), so a correlated diet is more susceptible, but no prior work shows collapse from a correlated stream, live, coupled to selection. Controls two confounds that collapse a backbone independent of the diet: streaming's small effective batch and model size (swept with P1.5). Shares its backbone with P1.3's forgetting vehicle, so it may read collapse (projector and backbone rank) off P1.3's runs rather than run its own; on the same runs, the degradation test. Phase-0 caveat: in the correlated × single-pass corner the collapse suite thins to one marginal reader, so a second is budgeted. Lead from P1.1.1: at lr 1e-4 the walk costs JE 6–8 points of canary linear accuracy (twice the IID control's loss, though the walk-specific excess rests on 1 of 3 seeds, P1.1.3) while backbone RankMe falls, as forced collapse does — re-test with that lr from the drive's start. DINO-init DINO, P1.3's fourth explored arm, brings a second objective to read: as its learning rate rises it heads toward collapse, the projector first and the backbone only at the highest rate tried; against healthy bands, the projector called both forced collapses before the backbone moved (P1.2.5's Part E). **Collapse readers:** the projector suite calls collapse, as Phase 0 calibrated it; backbone RankMe is read beside it as a separate question (has collapse reached the encoder?), not as a tiebreaker, since two knobs collapse the projector with the backbone's rank intact (P1.1.1, P1.1 audit C4). **Ablation, no separate substudy:** the collapse knobs (P1.1.1's α-dial, stop-gradient off, DINO's centring off) as branches from P1.3's saved JE drives (P1.3 saves the optimizer and RNG state for them), each surface read against the referee's kNN and fine-tune rungs — does a projector collapse with an intact backbone cost anything downstream? A collapse null does not sink the phase if forgetting clears. | 🔲 **Not started** |
 | P1.5 | Initialization × pressure regime map + downstream corroboration | Motivation: two cross-cutting checks the exit gate needs. **Init × pressure:** the coupling may be regime-specific — from-scratch is degradation-sensitive, while a fully-pretrained backbone sits in a good basin and can *mask* collapse. Sweep init {from-scratch, lightly-pretrained, fully-pretrained} against the pressure knobs (correlation, LR, model size, horizon, replay on/off) to locate onset, and report the init-dependence as a finding (failing to form features vs eroding them). Grounded in the tunnel effect (Masarczyk 2023): overparameterization, few classes and low resolution lengthen the compressing "tunnel", so toy regimes amplify benign rank drop. **Downstream corroboration:** confirm that health degradation tracks a real downstream drop (probe / kNN / few-shot), so we have moved the patient, not just the thermometer. Read a metric suite, not one needle: RankMe is necessary-but-not-sufficient (Garrido 2022); intrinsic dimension is a strong cross-model proxy (Arputharaj 2026), but within one run it read weight noise in P1.1.2, so it is not a within-run monitor. For MAE, weight the fine-tune probe. **The adaptation test at a lightly pretrained start (from P1.2.3):** a shrink-and-perturb dial between pretrained and random weights, at 2–3 levels, on P1.3's JE vehicle (DINO's weights, continued with SimSiam at every level). It varies start quality with the method and objective held fixed, which the P1.2 starts cannot. The objective is not the start's own: DINO's own objective read inconclusive on BDD, through a drift toward DINO's released student that the code now removes (certified at zero learning rate; its first drive at a real rate is P1.3's, P1.2.5). Whether the switch of objective matters at a shrunk start, and whether DINO's own objective joins the dial once P1.3 has tested the fix, is part of P1.5's design. Read on the readout ladder against two floors: the dial's own frozen start (does adaptation add anything to this start?) and the best frozen off-the-shelf backbone (is the adapted model still worse than simply freezing a good one?). A weak start can gain a lot against itself and still sit below the second. A generic-image control (COCO) at each level, because a shrunk start can recover generic features on any images. A controlled ablation for comparison, not a deployment scenario; P1.2.0's frozen random ViT-B is the dial's end point. Cross-cuts P1.3 / P1.4. | 🔲 **Not started** |
 | P1.6 | Health-monitor track — label-free degradation readers for the closed loop | Motivation: the Phase-3 closed loop needs a live health signal, and its deployable form must be label-free. P1.1.4 found none on the JE arms, where P1.3 reads forgetting, and the passes on MAE and DINO-init DINO lack a specificity anchor. This track builds them beside P1.3 and into Phase 2, so they are ready by Phase 3. Three deliverables, each screened by P1.1's method (injected damage of known size beside an undamaged twin, bars fixed in advance) and judged on the referee: **(1) The walk-referenced JE reader.** The failure it fixes: a healthy correlated walk moves the JE arms as far from the shuffled (IID) control as injected damage does, so any reader scored against IID bands fires on every healthy walk (P1.1.4, Parts 2 and 3). Score instead against a reference built from the walk's own healthy spread (healthy walks at matched steps), or from its own path; per-block CKA drift is the first candidate. Prototyped on P1.3's saved checkpoints and per-block features. **(2) A specificity anchor for the passing readers.** A natural information-preserving weight change, or a natural failure on the arm's own recipe, to show that a fire of MAE's middle-block reader, or of DINO-init DINO's, means lost information (P1.1 audit G9). **(3) Lead time.** Whether a passing reader flags a loss before the canary and the referee do. Starts once P1.3 has drives with checkpoints; P1.1.4's past-regime loss (the MAE-started hybrid's walk, daytime scenes) is a first natural target. Under all three: every reference so far is built from runs on the drive's own frames, which a deployed monitor does not have ([design notes](P1.6/design.md)). Enablement, not one of the exit gate's tests. | 🔲 **Not started** |
 
@@ -252,6 +266,16 @@ This section collects what later phases must carry, and is completed when Phase 
 1's own studies changed* (Methodology) carry forward as they stand. What follows are the open decisions and insights
 Phase 1 hands on.
 
+- **Phase 2 opens with the coupling test, leg (c).** Does swapping a stock filter (none, reservoir, dedup, the loss
+    gate) at a matched budget move the health trajectory? It runs on the arms, streams and regimes where P1.3 shows
+    degradation most clearly, read on the referee as P1.3 reads it, with replay at the same budget as a comparator if
+    P1.3 finds forgetting. Its Go / No-Go decides whether a coupling exists, before the project's own filters are built.
+    Three checks come with it. *What the loss gate selects:* raw MAE reconstruction error tracks image contrast, and on
+    BDD it is lowest at night (0.113 against 0.242 by day), so the gate would drop night frames for being dark, not for
+    being already learned ([P1.2.4](P1.2/P1.2.4.md#the-novelty-measurement-a4)). The test reports the night share it
+    admits against the stream's own. *Dedup's layer:* dedup scores frames by embedding distance, so it reads at the
+    output and at P1.3's chosen layer, a configuration of the test, not the filter's design. *Whether a geometry cost
+    matters* (below).
 - **The selection filter's embedding layer is not chosen, and Phase 1 is building the evidence for it.** The filter
     scores frames by embedding distances, and the pipeline takes them from the encoder's output by default. P1.2 found
     that the layer matters, for two reasons. A frozen encoder's neighbourhoods are sharper before its final

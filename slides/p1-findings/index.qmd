@@ -130,11 +130,11 @@ Deck.chart("ch-status", (el) => {
 
 ::: {.column width="44%" .side .legs .tight}
 
-**The exit gate's three tests**
+**The exit gate's two tests, and Phase 2's first**
 
 - (a) Adapting beats frozen: <span class="leg-pass">passes, Qualified</span>, pretrained starts (P1.2)
 - (b) The stream degrades the backbone: <span class="leg-open">not yet read</span> (P1.3 / P1.4)
-- (c) Selection moves health: <span class="leg-open">not yet read</span> (P1.3 / P1.4)
+- (c) Selection moves health: <span class="leg-open">not yet read</span> (opens Phase 2)
 
 **The audits**
 
@@ -1526,7 +1526,7 @@ cafl4ds · Phase 1 findings · P1.2 · <span class="audit" data-study="P1.2"></s
 - **Breadth:** firm on the two gate tasks only, on 0–2 of 4 panel tasks, so **Qualified**; open, not ruled out
 - **Geometry** (output kNN): scene kNN gains early, **erodes late**; SimSiam on DINO *loses* 17–20 pts on weather;
     a recipe chosen on linear spends it unseen
-- **Exit-gate tests (b) and (c):** degradation and the selection knob, not yet read
+- **Exit-gate test (b), and Phase 2's opening test (c):** degradation and the selection knob, not yet read
 - One pass, fixed domain, 224 px, pretrained starts: continuing vs **adapting once** is open, and so is **what
     correlation costs** a real camera; every number binds its setup
 
@@ -1547,8 +1547,8 @@ cafl4ds · Phase 1 findings · P1.2 · <span class="audit" data-study="P1.2"></s
 1. **P1.3.1–P1.3.4, measure before reading:** continuous referee scores, tasks per arm, **the label frozen**, **one
     layer rule for every encoder**; recipes, including a **VICReg** ablation; a **horizon study** (how long until
     adaptation beats frozen, and forgetting shows); bands re-fitted and every claim **pre-registered**
-1. **P1.3.5–P1.3.7, the science:** plasticity and leg (a) (with **continuing vs adapting once**), forgetting and the
-    cost of correlation (leg (b)), and the **selection knob** (leg (c))
+1. **P1.3.5–P1.3.6, the science:** plasticity and leg (a) (with **continuing vs adapting once**), forgetting and the
+    cost of correlation (leg (b)); the **selection knob** (leg (c)) then opens Phase 2
 1. **P1.4** reads collapse off P1.3's runs, with the collapse knobs as an ablation; **P1.5** sweeps the start
     (including the lightly pretrained one) and the pressure
 1. **P1.6, the monitor track,** beside P1.3 and into Phase 2: a label-free JE reader against the walk's own healthy

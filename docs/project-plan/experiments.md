@@ -21,15 +21,15 @@ bound the loop from above and below. Two are **diagnostics**, not training condi
 | **B0** | Use-everything offline SSL | streaming **off** (full data, shuffled, multi-epoch, no selection) | Ceiling the Pareto approaches as buffer→∞; compute early | `[STD]` |
 | **B5** | Frozen backbone, no adaptation — frozen-**pretrained** (pretrained regime) or frozen-**random** (from-scratch regime) | adaptation **off** | Existential floor — does adapting beat doing nothing? (RanDumb); compute early | `[STD]` |
 | **B-floor** | No filter: accept all, no replay, raw order | full loop, buffer = 0, no selection | Max-degradation reference; Phase 1 | `[STD]` |
-| **B1** | Reservoir sampling | full loop, random selection + replay | "Dumb" bar — replay is partly protective; Phase 1+ | `[STD]` |
-| **B1.5** | Reservoir + SemDeDup | full loop, dedup selection | **The real selection bar**; Phase 1+ | `[STD]` |
+| **B1** | Reservoir sampling | full loop, random selection + replay | "Dumb" bar — replay is partly protective; Phase 2+ | `[STD]` |
+| **B1.5** | Reservoir + SemDeDup | full loop, dedup selection | **The real selection bar**; Phase 2+ | `[STD]` |
 | **B2** | Pool-based AL (storage allowed) | streaming **off**, selection on, large storage | "If we could store everything" reference | `[STD]` |
 | **B3** | SOFed/FedCoCo loss-based importance | full loop (federated), loss-gate selection | Closest prior art; Phase 2 + Phase 5 | `[STD]` |
 | **B-open** | Static F-c (fixed α) | full loop, F-c with frozen α, **loop open** | Open-loop control for N-E/N-G — needs F-c; **Phase 3 only** | `[STD]` |
 | **B1.6** | Median filter + hysteresis on the signal | diagnostic, over the temporal layer | "No fancy temporal model" bar for the denoising layer | `[STD]` |
 
-**Ordering:** PC (gate, first) → {B0, B5, B-floor} (bracket + Phase-1 floor) → {B1, B1.5} (the bars) → B3 (Phase 2 / 5)
-→ B-open (Phase 3, once F-c exists).
+**Ordering:** PC (gate, first) → {B0, B5, B-floor} (bracket + Phase-1 floor) → {B1, B1.5} (the bars, from Phase 2's
+coupling test) → B3 (Phase 2 / 5) → B-open (Phase 3, once F-c exists).
 
 **Levels at a glance:** *full-loop conditions* = B-floor, B1, B1.5, B-open, B3 (swap the knob) · *loop-bracketing
 ablations* = B0 (no streaming, ceiling), B5 (no adaptation, floor) · *stored-selection reference* = B2 · *diagnostics* =
@@ -63,18 +63,27 @@ mode calibrated.
     joint-embedding; diagnostic = rank-vs-loss divergence; **PC must fire.**
 - *Closest prior (forgetting), per backbone:* for **MAE**, continual-MAE **pretraining** already shows MAE resists and
     replay protects (Beyond Cosine Decay 2025; CoSMAE 2025) under random/replay sampling; for **joint-embedding**, the
-    streaming-SSL line below is the closest prior. Either way Phase 1's novel target is the **selection lever** + the
-    envelope, read label-free (none of that prior work puts a filter in the loop; see [novelty.md](novelty.md) N-A).
-    Hold the **LR schedule** fixed and swept as a confound (re-warming manufactures forgetting independently of the
-    diet).
+    streaming-SSL line below is the closest prior. Either way Phase 1's novel target is the envelope on a realistic
+    stream, read label-free. The **selection lever** (none of that prior work puts a filter in the loop; see
+    [novelty.md](novelty.md) N-A) is Phase 2's opening test. Hold the **LR schedule** fixed and swept as a confound
+    (re-warming manufactures forgetting independently of the diet).
 - *Closest prior (streaming premise):* the streaming-SSL line (Purushwalkam's MinRed 2022; Memory Storyboard 2025;
     Orthogonal Gradients 2025) already shows temporal correlation degrades streaming SSL and that de-correlating replay
     mitigates — our distinction is steering **selection by health**, live. For *collapse*, **control batch-size +
     model-size**: streaming's small effective batch and a small from-scratch model each induce dimensional collapse
     independent of the diet (Jing 2022; SimSiam size-sensitivity).
-- **Go:** a coupling exists. **No-Go:** reframe to selection-for-efficiency.
+- **Go:** adaptation beats B5 (a), and the correlated stream induces measurable degradation with the PC firing (b).
+    **No-Go:** reframe to selection-for-efficiency. Whether the selection knob moves health (c) opens Phase 2: it needs
+    (b)'s outcome, and Phase 2 runs the stock knobs as its baselines anyway.
 
 ### Phase 2 — Open-loop criterion study `[NEW]` (N-A, N-B, N-C).
+
+- **2a — The coupling test (leg c).** Does swapping a stock filter move the health trajectory? The stock knobs (B-floor,
+    reservoir, dedup, loss) at a matched budget, on the backbone, stream and regimes where Phase 1's degradation shows
+    most clearly; health read label-free, judged on the referee as in Phase 1. **Go:** a coupling exists → the criterion
+    study below. **No-Go:** reframe to selection-for-efficiency. The stock knobs stay on as the baselines for F-a / F-b
+    / F-c. Phase 1's handover lists what it carries (the loss gate's night bias, the dedup layer, whether a geometry
+    cost changes what a filter picks).
 
 F-a / F-b / static-F-c as fixed knobs, in the regime where Phase 1 showed the dynamics clearest. Does the flip survive
 co-adaptation? Does the loop self-reinforce, and do damping interventions help?
@@ -194,16 +203,18 @@ throughout (the study, not an edge pipeline).*
 
 - **Phase 0 — Instrument calibration.** Not a factors sweep, but run ablations to figure out the proper baseline for
     each metric (*Asks:* under which operating regime does each metric behave correctly, or unexpectedly?)
-- **Phase 1 — Degradation envelope.** Vary **A**{B-floor,reservoir,dedup,loss} × **I** × **C**{MAE,joint-embedding} ×
-    **P**; fixed L=open, D=centralized, F=correlated, E STL-10→BDD; PC + B5 every batch. *Asks:* does degradation appear
-    and where does it onset; does adaptation beat B5; does the knob move health? (Both modes instrumented.) *Prior-art
-    reframe (forgetting):* continual-MAE pretraining shows MAE resists and replay protects (Beyond Cosine Decay, CoLLAs
-    2025; CoSMAE 2025), so the MAE headline is **whether selection moves health** + how far the envelope must be pushed
-    — not a spontaneous crater; the LR **schedule** is held as a confound. *Confounds to hold for collapse:* batch-size
-    \+ model-size (both cause dimensional collapse independent of the diet).
-- **Phase 2 — Open-loop dynamics (N-B, N-C).** Vary **A**{F-a,F-b,F-c-static} × **B** over a long horizon; fixed L=open,
-    D=centralized, F2 (+F1 control), I = the regime where Ph1 showed the dynamics. *Asks:* does the flip survive
-    co-adaptation (N-B); does the loop self-reinforce, do damping interventions help (N-C)?
+- **Phase 1 — Degradation envelope.** Vary **I** × **C**{MAE,joint-embedding} × **P**; fixed A=B-floor, L=open,
+    D=centralized, F=correlated (IID control beside it), E STL-10→BDD; PC + B5 every batch. *Asks:* does degradation
+    appear and where does it onset; does adaptation beat B5? (Both modes instrumented.) *Prior-art reframe
+    (forgetting):* continual-MAE pretraining shows MAE resists and replay protects (Beyond Cosine Decay, CoLLAs 2025;
+    CoSMAE 2025), so the MAE headline is how far the envelope must be pushed — not a spontaneous crater — and whether
+    selection moves health is Phase 2's opening test; the LR **schedule** is held as a confound. *Confounds to hold for
+    collapse:* batch-size + model-size (both cause dimensional collapse independent of the diet).
+- **Phase 2 — Open-loop dynamics (N-B, N-C).** *Ph2a coupling test (leg c):* vary **A**{B-floor,reservoir,dedup,loss} at
+    a matched **B**, in the regime where Ph1 showed the degradation; *Asks:* does the knob move health? (Go / No-Go for
+    the rest of Phase 2.) Then vary **A**{F-a,F-b,F-c-static} × **B** over a long horizon; fixed L=open, D=centralized,
+    F2 (+F1 control), I = the regime where Ph1 showed the dynamics. *Asks:* does the flip survive co-adaptation (N-B);
+    does the loop self-reinforce, do damping interventions help (N-C)?
     - *Ph2b ablations:* top F-a × **G** × **H**.
     - **Selection → health + leading indicator (N-A + the link).** Vary **A**{dedup,F-a,F-b} × **B** ×
         **F**{correlated,drift+corruption}; measure the *diagnostic* (rank, drift) and the *validating* (per-era probe /
