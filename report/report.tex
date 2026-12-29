@@ -55,20 +55,32 @@
     \begin{figure}[htbp]
         \centering
         \includegraphics[width=\linewidth]{images/coupled_loop_adaptive.png}
-        \caption{A diagram of components in our continual learning system. Created by Mauricio Munoz.}
+        \caption{A diagram of components in our continual learning system. Reproduced from \cite{munozcafl4ds}}
         \label{fig:loop}
     \end{figure}
 
+    \subsection{Filter}
     In Figure \ref{fig:loop}, a transient data stream is regulated by a selection filter, a component that gates
     how incoming data is used to train the model. Ideally, the filter should ensure that the model receives a data
     diet that covers an appropriate range of the input distribution by promoting examples of rarely-encountered data.
     Because edge devices have limited memory, the data stream is treated as transient-- only minimal data can be stored
     for future training. This limits the use of replay-based approaches, where old training examples are stored in a
     memory buffer and periodically used in new gradient updates
-    \cite{wang2024comprehensivesurveycontinuallearning}\cite{rolnick2019experiencereplaycontinuallearning}.
+    \cite{wang2024comprehensivesurveycontinuallearning}\cite{rolnick2019experiencereplaycontinuallearning}. In our proposed
+    filter designs, we don't implement a binary accept/reject gate for incoming data points. Instead, the filter dynamically modifies
+    the weight update sizes during the continual learning process.
+    \subsection{SSL Backbone}
+    The self-supervised learning (SSL) backbone is a vision transformer model used to create efficient embeddings for
+    downstream vision tasks\cite{dosovitskiy2021imageworth16x16words}. We compare SSL performance with both masked autoencoding (MAE)
+    and joint-embedding training objectives \cite{he2021maskedautoencodersscalablevision}\cite{chen2020exploringsimplesiameserepresentation}.
+    A particular concern for SSL systems trained with joint-embedding losses, especially those trained in continual learning environments,
+    is that of model collapse, where outputting a constant output embedding regardless of input data trivially achieves a perfect loss.
+    Although a variety of solutions exist to address collapse, a good continual learning system should be able to monitor and prevent this
+    failure mode in the course of training.
 
+    \subsection{Health Signals}
 
-\section{Metrics and Health Signals}
+    \subsection{Filter Edges}
 \section{Datasets and Models}
 \section{Mixture of Experts}
 \section{Model-Predictive Control}
