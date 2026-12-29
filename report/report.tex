@@ -1,6 +1,7 @@
 \documentclass{article}
 
 \usepackage[numbers, sort&compress]{natbib}
+\usepackage{graphicx}
 
 \title{Continual Learning for Vision Transformers on Autonomous-Driving Data Streams}
 \author{Muhammad Aufa Helfiandri \and William Min \and Erik Schahine}
@@ -51,7 +52,23 @@
 
     Our solutions fit into a framing proposed in the original project plan.
 
-\section{Metrics}
+    \begin{figure}[htbp]
+        \centering
+        \includegraphics[width=\linewidth]{images/coupled_loop_adaptive.png}
+        \caption{A diagram of components in our continual learning system. Created by Mauricio Munoz.}
+        \label{fig:loop}
+    \end{figure}
+
+    In Figure \ref{fig:loop}, a transient data stream is regulated by a selection filter, a component that gates
+    how incoming data is used to train the model. Ideally, the filter should ensure that the model receives a data
+    diet that covers an appropriate range of the input distribution by promoting examples of rarely-encountered data.
+    Because edge devices have limited memory, the data stream is treated as transient-- only minimal data can be stored
+    for future training. This limits the use of replay-based approaches, where old training examples are stored in a
+    memory buffer and periodically used in new gradient updates
+    \cite{wang2024comprehensivesurveycontinuallearning}\cite{rolnick2019experiencereplaycontinuallearning}.
+
+
+\section{Metrics and Health Signals}
 \section{Datasets and Models}
 \section{Mixture of Experts}
 \section{Model-Predictive Control}
