@@ -17,7 +17,8 @@
     driving conditions it regularly encounters. However, continual learning systems, especially
     self-supervised ones, present multitude of challenges including catastrophic forgetting,
     representation drift, and model collapse. In this report, we investigate novel approaches to
-    mitigating these issues, including adaptive Mixture-Of-Experts (MoE) layers and data filtration
+    mitigating these issues in the context of self-supervised vision transformers (ViTs).
+    Our proposed approaches include adaptive Mixture-Of-Experts (MoE) layers and data filtration
     using Model-Predictive Control (MPC) and Reinforcement Learning (RL) approaches.
 
 \end{abstract}
@@ -38,7 +39,20 @@
     on the autonomous-driving use case. We don't investigate FL methods directly. Further work is required to
     validate that these methods work properly in federated contexts.
 
-\section{Datasets}
+\section{Solution Structure}
+
+    A central challenge in continual learning systems is managing the tradeoff between stability and plasticity\cite{wang2024comprehensivesurveycontinuallearning}.
+    A trivial example of a system that is stable but not plastic is a frozen model. Operating such a model
+    has no effect on its weights, and thus no effect on its representations of input data. This system is not
+    truly a continual learner. On the other end of the spectrum, a system that is plastic but not stable will exhibit
+    "forgetting," in which a model's representations of some input data is adversely affected by training on
+    examples from a different part of the data distribution. Building a strong continual learner requires balancing
+    both traits, yielding a system that can adapt to new conditions without forgetting how to behave in familiar ones.
+
+    Our solutions fit into a framing proposed in the original project plan.
+
+\section{Metrics}
+\section{Datasets and Models}
 \section{Mixture of Experts}
 \section{Model-Predictive Control}
 \section{Reinforcement Learning}
